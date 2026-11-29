@@ -172,6 +172,40 @@ BEGIN
 END
 $$;
 
+-- Verificar que rol_cliente puede cotizar fletes mediante fn_cotizar_flete
+DO $$
+DECLARE
+    v_cot RECORD;
+BEGIN
+    SELECT * INTO v_cot
+      FROM fn_cotizar_flete(1.000, 50.00, 40.00, 30.00, 100000.00);
+
+    IF v_cot.peso_real_kg <> 1.000
+       OR v_cot.peso_volumetrico_kg <> 12.000
+       OR v_cot.peso_facturable_kg <> 12.000
+       OR v_cot.costo_total <> 43600.00 THEN
+        RAISE EXCEPTION 'Fallo fn_cotizar_flete bajo rol_cliente: %', v_cot;
+    END IF;
+
+    BEGIN
+        PERFORM * FROM fn_cotizar_flete(0, 10, 10, 10, 0);
+        RAISE EXCEPTION 'fn_cotizar_flete debió rechazar peso_kg <= 0';
+    EXCEPTION WHEN raise_exception THEN
+        NULL;
+    END;
+
+    BEGIN
+        PERFORM * FROM fn_cotizar_flete(1, 10, 10, 10, -100);
+        RAISE EXCEPTION 'fn_cotizar_flete debió rechazar valor_declarado < 0';
+    EXCEPTION WHEN raise_exception THEN
+        NULL;
+    END;
+
+    RAISE NOTICE '8b) OK -> fn_cotizar_flete ejecutada bajo rol_cliente (tarifa: %, costo: %).',
+        v_cot.nombre_tarifa, v_cot.costo_total;
+END
+$$;
+
 -- Verificar que rol_cliente NO puede insertar en envio
 DO $$
 BEGIN
@@ -244,6 +278,73 @@ BEGIN
         RAISE EXCEPTION 'rol_administrador debería ver todas las guías en v_auditoria_envios';
     END IF;
     RAISE NOTICE '11) OK -> rol_administrador consulta auditoría global (% registros).', v_aud_cnt;
+END
+$$;
+
+-- 12) Pruebas con app_backend sin rol asumido: autoregistro y bloqueo de tracking/envio
+RESET ROLE;
+SET LOCAL ROLE app_backend;
+
+DO $$
+DECLARE
+    v_dni_reg VARCHAR;
+    v_auth    RECORD;
+    v_sqlstate TEXT;
+BEGIN
+    v_dni_reg := sp_autoregistro_cliente(
+        '4000000001',
+        'Lucía',
+        'Fernández Mora',
+        '3181234567',
+        'lucia.fernandez@correo.com',
+        'Cra. 10 # 20-30, Bogotá',
+        '$2b$10$hashDePruebaAutoregistro2026'
+    );
+
+    IF v_dni_reg <> '4000000001' THEN
+        RAISE EXCEPTION 'Fallo retorno de sp_autoregistro_cliente: %', v_dni_reg;
+    END IF;
+
+    SELECT * INTO v_auth FROM fn_autenticar_usuario('lucia.fernandez@correo.com');
+    IF NOT FOUND OR v_auth.rol <> 'CLIENTE' OR v_auth.activo IS NOT TRUE THEN
+        RAISE EXCEPTION 'Fallo verificación de cuenta tras sp_autoregistro_cliente';
+    END IF;
+
+    -- Verificar rechazo por duplicado con ERRCODE = 23505
+    BEGIN
+        PERFORM sp_autoregistro_cliente(
+            '4000000001',
+            'Lucía',
+            'Fernández Mora',
+            '3181234567',
+            'lucia.fernandez@correo.com',
+            'Cra. 10 # 20-30, Bogotá',
+            '$2b$10$otroHash'
+        );
+        RAISE EXCEPTION 'sp_autoregistro_cliente debió rechazar cuenta_usuario duplicada (23505)';
+    EXCEPTION WHEN unique_violation THEN
+        GET STACKED DIAGNOSTICS v_sqlstate = RETURNED_SQLSTATE;
+        IF v_sqlstate <> '23505' THEN
+            RAISE EXCEPTION 'Se esperaba SQLSTATE 23505 y se obtuvo %', v_sqlstate;
+        END IF;
+    END;
+
+    -- Confirmar que app_backend sin rol no puede consultar v_tracking_envio ni envio
+    BEGIN
+        PERFORM 1 FROM v_tracking_envio LIMIT 1;
+        RAISE EXCEPTION 'app_backend sin rol no debería poder consultar v_tracking_envio';
+    EXCEPTION WHEN insufficient_privilege THEN
+        NULL;
+    END;
+
+    BEGIN
+        PERFORM 1 FROM envio LIMIT 1;
+        RAISE EXCEPTION 'app_backend sin rol no debería poder consultar envio';
+    EXCEPTION WHEN insufficient_privilege THEN
+        NULL;
+    END;
+
+    RAISE NOTICE '12) OK -> sp_autoregistro_cliente (éxito + duplicado 23505) y bloqueo de v_tracking_envio/envio para app_backend sin rol.';
 END
 $$;
 

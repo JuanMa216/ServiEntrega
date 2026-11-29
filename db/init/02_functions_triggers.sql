@@ -391,3 +391,114 @@ BEGIN
        OR LOWER(p.correo) = LOWER(p_identificador);
 END;
 $$;
+
+-- Cotización de flete con desglose de peso real, volumétrico y facturable (RN-08)
+CREATE OR REPLACE FUNCTION fn_cotizar_flete(
+    p_peso_kg         NUMERIC,
+    p_largo_cm        NUMERIC,
+    p_ancho_cm        NUMERIC,
+    p_alto_cm         NUMERIC,
+    p_valor_declarado NUMERIC
+)
+RETURNS TABLE (
+    peso_real_kg        NUMERIC(10,3),
+    peso_volumetrico_kg NUMERIC(10,3),
+    peso_facturable_kg  NUMERIC(10,3),
+    costo_total         NUMERIC(14,2),
+    nombre_tarifa       VARCHAR
+)
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+    v_tarifa           parametro_tarifa%ROWTYPE;
+    v_peso_volumetrico NUMERIC;
+    v_peso_facturable  NUMERIC;
+    v_costo            NUMERIC(14,2);
+BEGIN
+    IF p_peso_kg IS NULL OR p_peso_kg <= 0
+       OR p_largo_cm IS NULL OR p_largo_cm <= 0
+       OR p_ancho_cm IS NULL OR p_ancho_cm <= 0
+       OR p_alto_cm IS NULL OR p_alto_cm <= 0 THEN
+        RAISE EXCEPTION 'El peso y las dimensiones (largo, ancho, alto) deben ser mayores que cero.';
+    END IF;
+
+    IF p_valor_declarado IS NULL OR p_valor_declarado < 0 THEN
+        RAISE EXCEPTION 'El valor declarado no puede ser negativo.';
+    END IF;
+
+    SELECT *
+      INTO v_tarifa
+      FROM parametro_tarifa
+     WHERE vigente = TRUE
+     LIMIT 1;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'No existe una tarifa vigente configurada en parametro_tarifa (RN-08).';
+    END IF;
+
+    v_peso_volumetrico := (p_largo_cm * p_ancho_cm * p_alto_cm) / v_tarifa.divisor_volumetrico;
+    v_peso_facturable  := GREATEST(p_peso_kg, v_peso_volumetrico);
+
+    v_costo := ROUND(
+        v_tarifa.tarifa_base
+        + (v_peso_facturable * v_tarifa.valor_por_kg)
+        + (p_valor_declarado * v_tarifa.porcentaje_seguro),
+        2
+    );
+
+    RETURN QUERY
+    SELECT
+        ROUND(p_peso_kg, 3)::NUMERIC(10,3),
+        ROUND(v_peso_volumetrico, 3)::NUMERIC(10,3),
+        ROUND(v_peso_facturable, 3)::NUMERIC(10,3),
+        v_costo,
+        v_tarifa.nombre_tarifa;
+END;
+$$;
+
+-- Autoregistro web de clientes (persona + cliente + cuenta_usuario con rol CLIENTE)
+CREATE OR REPLACE FUNCTION sp_autoregistro_cliente(
+    p_dni_nit              VARCHAR,
+    p_nombres              VARCHAR,
+    p_apellidos            VARCHAR,
+    p_telefono             VARCHAR,
+    p_correo               VARCHAR,
+    p_direccion_residencia VARCHAR,
+    p_password_hash        TEXT
+)
+RETURNS VARCHAR
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+BEGIN
+    IF p_dni_nit IS NULL OR LENGTH(TRIM(p_dni_nit)) = 0 THEN
+        RAISE EXCEPTION 'El DNI/NIT es obligatorio.';
+    END IF;
+
+    IF p_password_hash IS NULL OR LENGTH(TRIM(p_password_hash)) = 0 THEN
+        RAISE EXCEPTION 'El hash de contraseña es obligatorio.';
+    END IF;
+
+    IF EXISTS (SELECT 1 FROM cuenta_usuario WHERE dni_nit = p_dni_nit) THEN
+        RAISE EXCEPTION 'Ya existe una cuenta de usuario registrada para el DNI/NIT %.', p_dni_nit
+            USING ERRCODE = '23505';
+    END IF;
+
+    INSERT INTO persona (dni_nit, nombres, apellidos, telefono, correo, direccion_residencia)
+    VALUES (p_dni_nit, p_nombres, p_apellidos, p_telefono, p_correo, p_direccion_residencia)
+    ON CONFLICT (dni_nit) DO NOTHING;
+
+    INSERT INTO cliente (dni_nit)
+    VALUES (p_dni_nit)
+    ON CONFLICT (dni_nit) DO NOTHING;
+
+    INSERT INTO cuenta_usuario (dni_nit, password_hash, rol, activo)
+    VALUES (p_dni_nit, p_password_hash, 'CLIENTE', TRUE);
+
+    RETURN p_dni_nit;
+END;
+$$;

@@ -154,19 +154,23 @@ REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION fn_generar_numero_guia() FROM PUBLIC;
 REVOKE ALL ON FUNCTION fn_calcular_flete(NUMERIC, NUMERIC, NUMERIC, NUMERIC, NUMERIC) FROM PUBLIC;
+REVOKE ALL ON FUNCTION fn_cotizar_flete(NUMERIC, NUMERIC, NUMERIC, NUMERIC, NUMERIC) FROM PUBLIC;
 REVOKE ALL ON FUNCTION sp_registrar_cliente(VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR) FROM PUBLIC;
+REVOKE ALL ON FUNCTION sp_autoregistro_cliente(VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, TEXT) FROM PUBLIC;
 REVOKE ALL ON FUNCTION sp_actualizar_estado_envio(VARCHAR, VARCHAR, VARCHAR, TEXT) FROM PUBLIC;
 REVOKE ALL ON FUNCTION fn_autenticar_usuario(TEXT) FROM PUBLIC;
 REVOKE ALL ON FUNCTION sp_registrar_ultimo_acceso(VARCHAR) FROM PUBLIC;
 
 GRANT USAGE ON SCHEMA public TO rol_cliente, rol_empleado, rol_administrador, app_backend;
 
--- Permisos app_backend (solo autenticación inicial y cambio de rol con SET LOCAL ROLE)
+-- Permisos app_backend (solo autenticación inicial, autoregistro y cambio de rol con SET LOCAL ROLE)
 GRANT EXECUTE ON FUNCTION fn_autenticar_usuario(TEXT) TO app_backend, rol_administrador;
 GRANT EXECUTE ON FUNCTION sp_registrar_ultimo_acceso(VARCHAR) TO app_backend, rol_administrador;
+GRANT EXECUTE ON FUNCTION sp_autoregistro_cliente(VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, TEXT) TO app_backend, rol_administrador;
 
--- Permisos rol_cliente: solo consulta parametrizada de sus guías
+-- Permisos rol_cliente: solo consulta parametrizada de sus guías y cotización de fletes
 GRANT SELECT ON sede, persona, cliente, envio, v_tracking_envio TO rol_cliente;
+GRANT EXECUTE ON FUNCTION fn_cotizar_flete(NUMERIC, NUMERIC, NUMERIC, NUMERIC, NUMERIC) TO rol_cliente;
 
 -- Permisos rol_empleado: inserción/lectura de clientes, admisiones y tránsito
 GRANT SELECT ON sede, persona, cliente, empleado, parametro_tarifa, envio, v_tracking_envio, v_envios_operacion TO rol_empleado;
@@ -176,6 +180,7 @@ GRANT INSERT, UPDATE ON envio TO rol_empleado;
 GRANT USAGE, SELECT ON SEQUENCE seq_numero_guia TO rol_empleado;
 GRANT EXECUTE ON FUNCTION fn_generar_numero_guia() TO rol_empleado;
 GRANT EXECUTE ON FUNCTION fn_calcular_flete(NUMERIC, NUMERIC, NUMERIC, NUMERIC, NUMERIC) TO rol_empleado;
+GRANT EXECUTE ON FUNCTION fn_cotizar_flete(NUMERIC, NUMERIC, NUMERIC, NUMERIC, NUMERIC) TO rol_empleado;
 GRANT EXECUTE ON FUNCTION sp_registrar_cliente(VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR) TO rol_empleado;
 GRANT EXECUTE ON FUNCTION sp_actualizar_estado_envio(VARCHAR, VARCHAR, VARCHAR, TEXT) TO rol_empleado;
 
@@ -185,6 +190,7 @@ GRANT SELECT ON v_tracking_envio, v_envios_operacion, v_auditoria_envios TO rol_
 GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO rol_administrador;
 GRANT EXECUTE ON FUNCTION fn_generar_numero_guia() TO rol_administrador;
 GRANT EXECUTE ON FUNCTION fn_calcular_flete(NUMERIC, NUMERIC, NUMERIC, NUMERIC, NUMERIC) TO rol_administrador;
+GRANT EXECUTE ON FUNCTION fn_cotizar_flete(NUMERIC, NUMERIC, NUMERIC, NUMERIC, NUMERIC) TO rol_administrador;
 GRANT EXECUTE ON FUNCTION sp_registrar_cliente(VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR) TO rol_administrador;
 GRANT EXECUTE ON FUNCTION sp_actualizar_estado_envio(VARCHAR, VARCHAR, VARCHAR, TEXT) TO rol_administrador;
 
