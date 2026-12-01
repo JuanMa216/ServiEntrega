@@ -1,9 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, DollarSign, Loader2, PlusCircle, Sparkles, X } from 'lucide-react';
+import {
+  Calculator,
+  CheckCircle2,
+  DollarSign,
+  Loader2,
+  PlusCircle,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { extractErrorMessage } from '../../api/client';
 import { tarifasApi } from '../../api/endpoints';
 import type { CreateTarifaDto } from '../../api/types';
+import { CotizadorCard } from '../../components/CotizadorCard';
 import { FeedbackBanner } from '../../components/FeedbackBanner';
 import {
   formatCurrency,
@@ -18,6 +27,7 @@ export function TarifasPage() {
     null,
   );
   const [showModal, setShowModal] = useState(false);
+  const [showSimulator, setShowSimulator] = useState(true);
   const [modalError, setModalError] = useState<string | null>(null);
 
   const [nombreTarifa, setNombreTarifa] = useState('');
@@ -78,27 +88,42 @@ export function TarifasPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Parámetros de Tarifas</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Controla la fórmula determinística de liquidación de fletes (solo una tarifa vigente a
-            la vez).
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#10b981]">
+            PARÁMETROS OPERATIVOS / LIQUIDACIÓN DE FLETES
+          </p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#0d0e15] sm:text-3xl">
+            Parámetros de Tarifas
+          </h1>
+          <p className="mt-1 text-sm text-[#52525b]">
+            Controla y audita la fórmula determinística de liquidación de fletes nacionales (solo
+            una tarifa vigente a la vez).
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setModalError(null);
-            setShowModal(true);
-          }}
-          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"
-        >
-          <PlusCircle className="h-4 w-4" />
-          Nueva tarifa
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowSimulator((prev) => !prev)}
+            className="inline-flex items-center gap-1.5 rounded-sm bg-[#efece3] px-3 py-2 text-xs font-semibold text-[#065f46] shadow-sm hover:bg-[#e8e5df]"
+          >
+            <Calculator className="h-4 w-4" />
+            {showSimulator ? 'Ocultar simulador' : 'Simular cálculo'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setModalError(null);
+              setShowModal(true);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-sm bg-[#10b981] px-4 py-2 text-xs font-semibold text-[#0d0e15] shadow-sm hover:bg-[#34d399]"
+          >
+            <PlusCircle className="h-4 w-4" />
+            Nueva tarifa
+          </button>
+        </div>
       </div>
 
       {feedback && (
@@ -117,74 +142,104 @@ export function TarifasPage() {
       )}
 
       {tarifasQuery.isLoading ? (
-        <div className="flex items-center justify-center rounded-xl border border-slate-200 bg-white py-16">
-          <Loader2 className="h-7 w-7 animate-spin text-blue-600" />
+        <div className="flex items-center justify-center rounded-lg border border-[#e8e5df] bg-[#fffdf9] py-16">
+          <Loader2 className="h-7 w-7 animate-spin text-[#10b981]" />
         </div>
       ) : (
         <>
-          {/* Tarifa vigente destacada */}
+          {/* Tarifa vigente destacada estilo Esmeralda & Carbón */}
           {tarifaVigente && (
-            <div className="rounded-2xl border-2 border-emerald-300 bg-gradient-to-br from-emerald-50 to-white p-6 shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="rounded-lg border border-[#e8e5df] bg-[#fffdf9] p-5 shadow-[0_4px_20px_rgba(16,185,129,0.08)]">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-600 text-white">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-sm bg-[#e8f8f1] text-[#059669]">
                     <Sparkles className="h-5 w-5" />
                   </div>
                   <div>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-                      <CheckCircle2 className="h-3 w-3" />
-                      Tarifa vigente actual
-                    </span>
-                    <h2 className="mt-1 text-xl font-bold text-slate-900">
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e6f4ea] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#10b981]">
+                        <span className="h-2 w-2 rounded-full bg-[#10b981]" />
+                        TARIFA VIGENTE ACTUAL
+                      </span>
+                      <span className="font-mono text-xs text-[#71717a]">
+                        #{tarifaVigente.id_tarifa}
+                      </span>
+                    </div>
+                    <h2 className="mt-1 text-xl font-bold text-[#0d0e15] sm:text-2xl">
                       {tarifaVigente.nombre_tarifa}
                     </h2>
                   </div>
                 </div>
-                <span className="text-xs text-slate-500">
+                <span className="font-mono text-xs text-[#52525b]">
                   Actualizada: {formatDateTime(tarifaVigente.fecha_actualizacion)}
                 </span>
               </div>
 
-              <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                <div className="rounded-xl bg-white p-4 ring-1 ring-emerald-200">
-                  <span className="text-xs text-slate-500">Tarifa base</span>
-                  <p className="mt-1 text-lg font-bold text-slate-900">
+              <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="rounded bg-[#faf8f2] p-3.5 ring-1 ring-[#e8e5df]">
+                  <span className="font-mono text-[11px] font-semibold uppercase text-[#71717a]">
+                    Tarifa base
+                  </span>
+                  <p className="mt-1 font-mono text-2xl font-bold text-[#0d0e15]">
                     {formatCurrency(tarifaVigente.tarifa_base)}
                   </p>
                 </div>
-                <div className="rounded-xl bg-white p-4 ring-1 ring-emerald-200">
-                  <span className="text-xs text-slate-500">Valor por kg facturable</span>
-                  <p className="mt-1 text-lg font-bold text-slate-900">
+                <div className="rounded bg-[#faf8f2] p-3.5 ring-1 ring-[#e8e5df]">
+                  <span className="font-mono text-[11px] font-semibold uppercase text-[#71717a]">
+                    Valor / kg facturable
+                  </span>
+                  <p className="mt-1 font-mono text-2xl font-bold text-[#0d0e15]">
                     {formatCurrency(tarifaVigente.valor_por_kg)}
                   </p>
                 </div>
-                <div className="rounded-xl bg-white p-4 ring-1 ring-emerald-200">
-                  <span className="text-xs text-slate-500">Divisor volumétrico</span>
-                  <p className="mt-1 text-lg font-bold text-slate-900">
+                <div className="rounded bg-[#faf8f2] p-3.5 ring-1 ring-[#e8e5df]">
+                  <span className="font-mono text-[11px] font-semibold uppercase text-[#71717a]">
+                    Divisor volumétrico
+                  </span>
+                  <p className="mt-1 font-mono text-2xl font-bold text-[#0d0e15]">
                     {formatDecimal(tarifaVigente.divisor_volumetrico)}
                   </p>
                 </div>
-                <div className="rounded-xl bg-white p-4 ring-1 ring-emerald-200">
-                  <span className="text-xs text-slate-500">Seguro s/ valor declarado</span>
-                  <p className="mt-1 text-lg font-bold text-emerald-700">
+                <div className="rounded bg-[#e8f8f1]/70 p-3.5 ring-1 ring-[#a7f3d0]">
+                  <span className="font-mono text-[11px] font-semibold uppercase text-[#065f46]">
+                    Seguro s/ valor decl.
+                  </span>
+                  <p className="mt-1 font-mono text-2xl font-bold text-[#059669]">
                     {formatPercent(tarifaVigente.porcentaje_seguro)}
                   </p>
                 </div>
               </div>
+
+              {/* Barra oscura de fórmula determinística */}
+              <div className="mt-3 flex flex-col justify-between gap-2 rounded bg-[#121215] px-4 py-3 text-xs text-[#e4e4e7] sm:flex-row sm:items-center">
+                <div className="font-mono">
+                  <span className="font-semibold text-[#4edea3]">Σ FÓRMULA: </span>
+                  Flete = {formatCurrency(tarifaVigente.tarifa_base)} + (max(Peso Real, L×A×H /{' '}
+                  {formatDecimal(tarifaVigente.divisor_volumetrico)}) ×{' '}
+                  {formatCurrency(tarifaVigente.valor_por_kg)}) + (Valor Decl. ×{' '}
+                  {formatPercent(tarifaVigente.porcentaje_seguro)})
+                </div>
+                <span className="inline-flex shrink-0 items-center gap-1 rounded bg-[#18181b] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#34d399] ring-1 ring-[#27272a]">
+                  <CheckCircle2 className="h-3 w-3" />
+                  TARIFA ÚNICA ACTIVA
+                </span>
+              </div>
             </div>
           )}
 
+          {showSimulator && <CotizadorCard title="Simulador de Cotización en Vivo" />}
+
           {/* Historial completo */}
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="border-b border-slate-200 px-5 py-3.5">
-              <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                <DollarSign className="h-4 w-4 text-blue-600" />
+          <div className="overflow-hidden rounded-lg border border-[#e8e5df] bg-[#fffdf9] shadow-sm">
+            <div className="border-b border-[#e8e5df] px-5 py-3.5">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-[#0d0e15]">
+                <DollarSign className="h-4 w-4 text-[#059669]" />
                 Historial de parámetros tarifarios
               </h3>
             </div>
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-                <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <table className="min-w-full divide-y divide-[#e8e5df] text-left text-sm">
+                <thead className="bg-[#faf8f2] font-mono text-[11px] font-semibold uppercase tracking-wider text-[#71717a]">
                   <tr>
                     <th className="px-4 py-3.5">ID / Nombre</th>
                     <th className="px-4 py-3.5">Tarifa base</th>
@@ -196,37 +251,37 @@ export function TarifasPage() {
                     <th className="px-4 py-3.5 text-right">Acción</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#f0ede6]">
                   {tarifas.map((t) => (
-                    <tr key={t.id_tarifa} className="hover:bg-slate-50/80">
+                    <tr key={t.id_tarifa} className="hover:bg-[#faf8f2]">
                       <td className="px-4 py-3.5">
-                        <p className="font-semibold text-slate-900">{t.nombre_tarifa}</p>
-                        <p className="font-mono text-xs text-slate-400">#{t.id_tarifa}</p>
+                        <p className="font-semibold text-[#0d0e15]">{t.nombre_tarifa}</p>
+                        <p className="font-mono text-xs text-[#71717a]">#{t.id_tarifa}</p>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 font-medium text-slate-800">
+                      <td className="whitespace-nowrap px-4 py-3.5 font-mono font-medium text-[#27272a]">
                         {formatCurrency(t.tarifa_base)}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 font-medium text-slate-800">
+                      <td className="whitespace-nowrap px-4 py-3.5 font-mono font-medium text-[#27272a]">
                         {formatCurrency(t.valor_por_kg)}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 text-slate-700">
+                      <td className="whitespace-nowrap px-4 py-3.5 font-mono text-[#52525b]">
                         {formatDecimal(t.divisor_volumetrico)}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 text-slate-700">
+                      <td className="whitespace-nowrap px-4 py-3.5 font-mono font-semibold text-[#059669]">
                         {formatPercent(t.porcentaje_seguro)}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3.5">
                         {t.vigente ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#e8f8f1] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#065f46] ring-1 ring-[#a7f3d0]">
                             Vigente
                           </span>
                         ) : (
-                          <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+                          <span className="inline-flex rounded-full bg-[#efece3] px-2.5 py-0.5 font-mono text-xs font-medium text-[#52525b]">
                             Histórica
                           </span>
                         )}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 text-xs text-slate-500">
+                      <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs text-[#71717a]">
                         {formatDateTime(t.fecha_actualizacion)}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3.5 text-right">
@@ -235,7 +290,7 @@ export function TarifasPage() {
                             type="button"
                             onClick={() => activarMutation.mutate(t.id_tarifa)}
                             disabled={activarMutation.isPending}
-                            className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-60"
+                            className="rounded-sm bg-[#10b981] px-3 py-1.5 text-xs font-semibold text-[#0d0e15] hover:bg-[#34d399] disabled:opacity-60"
                           >
                             Activar
                           </button>
@@ -251,14 +306,14 @@ export function TarifasPage() {
       )}
 
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-slate-900">Crear parámetro de tarifa</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0d0e15]/75 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-lg border border-[#e8e5df] bg-[#fffdf9] p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#e8e5df] pb-3">
+              <h3 className="text-base font-bold text-[#0d0e15]">Crear parámetro de tarifa</h3>
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+                className="rounded p-1 text-[#71717a] hover:bg-[#efece3]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -276,7 +331,7 @@ export function TarifasPage() {
 
             <form onSubmit={handleSubmit} className="mt-4 space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-semibold text-[#27272a]">
                   Nombre de la tarifa
                 </label>
                 <input
@@ -286,13 +341,13 @@ export function TarifasPage() {
                   placeholder="Tarifa Nacional 2026 Q4"
                   value={nombreTarifa}
                   onChange={(e) => setNombreTarifa(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 text-sm"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-semibold text-[#27272a]">
                     Tarifa base (COP)
                   </label>
                   <input
@@ -302,11 +357,11 @@ export function TarifasPage() {
                     required
                     value={tarifaBase}
                     onChange={(e) => setTarifaBase(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 font-mono text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-semibold text-[#27272a]">
                     Valor por kg (COP)
                   </label>
                   <input
@@ -316,14 +371,14 @@ export function TarifasPage() {
                     required
                     value={valorPorKg}
                     onChange={(e) => setValorPorKg(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 font-mono text-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-semibold text-[#27272a]">
                     Divisor volumétrico
                   </label>
                   <input
@@ -333,11 +388,11 @@ export function TarifasPage() {
                     required
                     value={divisorVolumetrico}
                     onChange={(e) => setDivisorVolumetrico(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 font-mono text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-semibold text-[#27272a]">
                     Factor seguro (0 a 1)
                   </label>
                   <input
@@ -348,17 +403,17 @@ export function TarifasPage() {
                     required
                     value={porcentajeSeguro}
                     onChange={(e) => setPorcentajeSeguro(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 font-mono text-sm"
                   />
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 pt-1 text-xs font-semibold text-slate-700">
+              <label className="flex items-center gap-2 pt-1 text-xs font-semibold text-[#27272a]">
                 <input
                   type="checkbox"
                   checked={activarInmediato}
                   onChange={(e) => setActivarInmediato(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-blue-600"
+                  className="h-4 w-4 rounded border-[#d6d3cb] text-[#10b981]"
                 />
                 Activar inmediatamente como tarifa vigente
               </label>
@@ -367,14 +422,14 @@ export function TarifasPage() {
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700"
+                  className="rounded-md border border-[#d6d3cb] px-4 py-2 text-xs font-semibold text-[#52525b]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={createMutation.isPending}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#10b981] px-4 py-2 text-xs font-semibold text-[#0d0e15] hover:bg-[#34d399] disabled:opacity-60"
                 >
                   {createMutation.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   Guardar tarifa

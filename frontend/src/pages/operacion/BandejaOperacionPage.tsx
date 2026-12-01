@@ -2,13 +2,16 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowRight,
   ClipboardList,
+  Clock,
   Eye,
   Loader2,
   MessageSquarePlus,
+  PackageCheck,
   PlusCircle,
   Search,
+  Truck,
 } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { extractErrorMessage } from '../../api/client';
 import { enviosApi } from '../../api/endpoints';
@@ -112,23 +115,79 @@ export function BandejaOperacionPage() {
 
   const envios = (enviosQuery.data ?? []) as BandejaRow[];
 
+  const metrics = useMemo(() => {
+    return {
+      admitidos: envios.filter((e) => e.estado_actual === 'Admitido').length,
+      transito: envios.filter((e) => e.estado_actual === 'En tránsito').length,
+      reparto: envios.filter((e) => e.estado_actual === 'En reparto').length,
+      entregados: envios.filter((e) => e.estado_actual === 'Entregado').length,
+    };
+  }, [envios]);
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div className="space-y-5">
+      {/* Banner operativo */}
+      <div className="flex flex-col justify-between gap-4 rounded-sm border border-[#e8e5df] bg-[#fffdf9] p-5 shadow-sm sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Bandeja Operativa (FIFO)</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Encomiendas ordenadas por fecha de admisión para despacho, tránsito y entrega.
+          <h1 className="text-2xl font-bold tracking-tight text-[#0d0e15]">
+            Bandeja Operativa
+          </h1>
+          <p className="mt-1 text-xs text-[#52525b] sm:text-sm">
+            Encomiendas ordenadas cronológicamente por fecha de admisión para despacho,
+            transferencia de ruta y entrega final.
           </p>
         </div>
 
         <Link
           to="/operacion/nuevo-envio"
-          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-sm bg-[#10b981] px-4 py-2.5 text-xs font-semibold text-[#0d0e15] shadow-[0_0_8px_rgba(16,185,129,0.2)] transition-colors hover:bg-[#34d399]"
         >
           <PlusCircle className="h-4 w-4" />
           Admitir nuevo envío
         </Link>
+      </div>
+
+      {/* KPIs de estado FIFO */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="rounded-sm border border-[#e8e5df] bg-[#fffdf9] p-3.5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#52525b]">
+              Admitidos (Cola FIFO)
+            </span>
+            <Clock className="h-4 w-4 text-[#059669]" />
+          </div>
+          <p className="mt-1 font-mono text-3xl font-bold text-[#059669]">{metrics.admitidos}</p>
+        </div>
+
+        <div className="rounded-sm border border-[#e8e5df] bg-[#fffdf9] p-3.5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#52525b]">
+              En tránsito
+            </span>
+            <Truck className="h-4 w-4 text-[#18181b]" />
+          </div>
+          <p className="mt-1 font-mono text-3xl font-bold text-[#18181b]">{metrics.transito}</p>
+        </div>
+
+        <div className="rounded-sm border border-[#e8e5df] bg-[#fffdf9] p-3.5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#52525b]">
+              En reparto
+            </span>
+            <PackageCheck className="h-4 w-4 text-[#0f766e]" />
+          </div>
+          <p className="mt-1 font-mono text-3xl font-bold text-[#0f766e]">{metrics.reparto}</p>
+        </div>
+
+        <div className="rounded-sm border border-[#e8e5df] bg-[#fffdf9] p-3.5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#52525b]">
+              Entregados
+            </span>
+            <ClipboardList className="h-4 w-4 text-[#10b981]" />
+          </div>
+          <p className="mt-1 font-mono text-3xl font-bold text-[#10b981]">{metrics.entregados}</p>
+        </div>
       </div>
 
       {feedback && (
@@ -140,28 +199,31 @@ export function BandejaOperacionPage() {
       )}
 
       {/* Filtros */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="rounded-sm border border-[#e8e5df] bg-[#fffdf9] p-3.5 shadow-sm">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex-1 sm:max-w-sm">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#71717a]" />
             <input
               type="text"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               placeholder="Buscar por guía, cliente, ciudad o sede..."
-              className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="w-full rounded-sm border border-[#d6d3cb] bg-[#faf8f2] py-2 pl-9 pr-3 text-sm focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20"
             />
           </div>
 
           <div className="flex items-center gap-2">
-            <label htmlFor="estado-op" className="text-xs font-semibold text-slate-600">
+            <label
+              htmlFor="estado-op"
+              className="font-mono text-[11px] font-semibold uppercase text-[#52525b]"
+            >
               Estado:
             </label>
             <select
               id="estado-op"
               value={estadoFiltro}
               onChange={(e) => setEstadoFiltro(e.target.value as EstadoEnvio | '')}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="rounded-sm border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 text-sm focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20"
             >
               <option value="">Todos los estados</option>
               {ESTADOS_ENVIO.map((est) => (
@@ -182,47 +244,52 @@ export function BandejaOperacionPage() {
       )}
 
       {enviosQuery.isLoading ? (
-        <div className="flex items-center justify-center rounded-xl border border-slate-200 bg-white py-16">
-          <Loader2 className="h-7 w-7 animate-spin text-blue-600" />
+        <div className="flex items-center justify-center rounded-sm border border-[#e8e5df] bg-[#fffdf9] py-16">
+          <Loader2 className="h-7 w-7 animate-spin text-[#10b981]" />
         </div>
       ) : envios.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white py-14 text-center">
-          <ClipboardList className="mx-auto h-10 w-10 text-slate-300" />
-          <p className="mt-3 text-sm font-semibold text-slate-700">
+        <div className="rounded-sm border border-dashed border-[#d6d3cb] bg-[#fffdf9] py-14 text-center">
+          <ClipboardList className="mx-auto h-10 w-10 text-[#a1a1aa]" />
+          <p className="mt-3 text-sm font-semibold text-[#27272a]">
             No hay envíos visibles para tu sede o filtros actuales
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-sm border border-[#e8e5df] bg-[#fffdf9] shadow-sm">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <table className="min-w-full divide-y divide-[#e8e5df] text-left text-sm">
+              <thead className="bg-[#faf8f2] font-mono text-[11px] font-semibold uppercase tracking-wider text-[#71717a]">
                 <tr>
                   <th className="px-4 py-3.5">Guía / Admisión (FIFO)</th>
                   <th className="px-4 py-3.5">Actores / Destino</th>
                   <th className="px-4 py-3.5">Sede origen → actual</th>
                   <th className="px-4 py-3.5">Modalidad &amp; Flete</th>
-                  <th className="px-4 py-3.5">Estado</th>
+                  <th className="px-4 py-3.5">Estado operativo</th>
                   <th className="px-4 py-3.5 text-right">Acciones operativas</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
-                {envios.map((envio) => {
+              <tbody className="divide-y divide-[#f0ede6]">
+                {envios.map((envio, idx) => {
                   const nextEstado = getNextEstado(envio.estado_actual);
                   const sedeOrigen = envio.sede_origen_nombre ?? envio.sede_origen ?? '—';
                   const sedeActual = envio.sede_actual_nombre ?? envio.sede_actual ?? '—';
                   const sedeDestino = envio.sede_destino_nombre ?? envio.sede_destino;
 
                   return (
-                    <tr key={envio.numero_guia} className="hover:bg-slate-50/80">
+                    <tr key={envio.numero_guia} className="hover:bg-[#faf8f2]">
                       <td className="px-4 py-3.5">
-                        <Link
-                          to={`/operacion/envios/${encodeURIComponent(envio.numero_guia)}`}
-                          className="font-mono text-xs font-bold text-blue-700 hover:underline"
-                        >
-                          {envio.numero_guia}
-                        </Link>
-                        <p className="mt-0.5 text-[11px] text-slate-500">
+                        <div className="flex items-center gap-2">
+                          <Link
+                            to={`/operacion/envios/${encodeURIComponent(envio.numero_guia)}`}
+                            className="font-mono text-xs font-bold text-[#059669] hover:underline"
+                          >
+                            {envio.numero_guia}
+                          </Link>
+                          <span className="rounded-sm bg-[#efece3] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#52525b]">
+                            #{idx + 1}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 font-mono text-[11px] text-[#71717a]">
                           {formatDateTime(envio.fecha_admision)}
                         </p>
                       </td>
@@ -230,20 +297,20 @@ export function BandejaOperacionPage() {
                       <td className="px-4 py-3.5 text-xs">
                         {envio.remitente_nombre ? (
                           <>
-                            <p className="font-medium text-slate-900">
+                            <p className="font-semibold text-[#0d0e15]">
                               De: {envio.remitente_nombre}
                             </p>
-                            <p className="text-slate-600">Para: {envio.destinatario_nombre}</p>
-                            <p className="text-[11px] text-slate-500">
+                            <p className="text-[#52525b]">Para: {envio.destinatario_nombre}</p>
+                            <p className="text-[11px] text-[#71717a]">
                               {envio.ciudad_destino || sedeDestino || ''}
                             </p>
                           </>
                         ) : (
                           <>
-                            <p className="font-medium text-slate-900">
+                            <p className="font-semibold text-[#0d0e15]">
                               Admisión: {envio.empleado_admision_nombre ?? '—'}
                             </p>
-                            <p className="text-slate-500">
+                            <p className="text-[#52525b]">
                               Act.: {envio.empleado_actualizacion_nombre ?? '—'}
                             </p>
                           </>
@@ -251,13 +318,13 @@ export function BandejaOperacionPage() {
                       </td>
 
                       <td className="px-4 py-3.5 text-xs">
-                        <p className="text-slate-600">{sedeOrigen}</p>
-                        <p className="font-semibold text-blue-700">→ {sedeActual}</p>
+                        <p className="text-[#52525b]">{sedeOrigen}</p>
+                        <p className="font-semibold text-[#059669]">→ {sedeActual}</p>
                       </td>
 
                       <td className="px-4 py-3.5">
                         <ModalidadBadge modalidad={envio.modalidad_entrega} />
-                        <p className="mt-1 text-xs font-bold text-slate-800">
+                        <p className="mt-1 font-mono text-xs font-bold text-[#0d0e15]">
                           {formatCurrency(envio.costo_total)}
                         </p>
                       </td>
@@ -266,7 +333,7 @@ export function BandejaOperacionPage() {
                         <EstadoBadge estado={envio.estado_actual} />
                         {envio.observacion_estado && (
                           <p
-                            className="mt-1 max-w-[200px] truncate text-[11px] text-slate-500"
+                            className="mt-1 max-w-[200px] truncate text-[11px] text-[#71717a]"
                             title={envio.observacion_estado}
                           >
                             {envio.observacion_estado}
@@ -278,7 +345,7 @@ export function BandejaOperacionPage() {
                         <div className="inline-flex items-center gap-1.5">
                           <Link
                             to={`/operacion/envios/${encodeURIComponent(envio.numero_guia)}`}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                            className="inline-flex items-center gap-1 rounded-sm border border-[#d6d3cb] bg-[#fffdf9] px-2.5 py-1.5 text-xs font-medium text-[#27272a] hover:bg-[#efece3]"
                             title="Ver detalle"
                           >
                             <Eye className="h-3.5 w-3.5" />
@@ -290,7 +357,7 @@ export function BandejaOperacionPage() {
                               <button
                                 type="button"
                                 onClick={() => openModal(envio, 'NOVEDAD')}
-                                className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100"
+                                className="inline-flex items-center gap-1 rounded-sm border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100"
                                 title="Registrar novedad en el estado actual"
                               >
                                 <MessageSquarePlus className="h-3.5 w-3.5" />
@@ -299,7 +366,7 @@ export function BandejaOperacionPage() {
                               <button
                                 type="button"
                                 onClick={() => openModal(envio, 'AVANZAR')}
-                                className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+                                className="inline-flex items-center gap-1 rounded-sm bg-[#10b981] px-2.5 py-1.5 text-xs font-semibold text-[#0d0e15] hover:bg-[#34d399]"
                               >
                                 {nextEstado}
                                 <ArrowRight className="h-3.5 w-3.5" />
@@ -319,16 +386,16 @@ export function BandejaOperacionPage() {
 
       {/* Modal de transición / novedad */}
       {modalMode && selectedEnvio && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-            <h3 className="text-base font-bold text-slate-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0d0e15]/75 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-lg border border-[#e8e5df] bg-[#fffdf9] p-6 shadow-2xl">
+            <h3 className="text-base font-bold text-[#0d0e15]">
               {modalMode === 'AVANZAR'
                 ? `Avanzar a "${getNextEstado(selectedEnvio.estado_actual)}"`
                 : `Registrar novedad en "${selectedEnvio.estado_actual}"`}
             </h3>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-[#71717a]">
               Guía{' '}
-              <span className="font-mono font-semibold text-slate-800">
+              <span className="font-mono font-semibold text-[#0d0e15]">
                 {selectedEnvio.numero_guia}
               </span>
             </p>
@@ -345,7 +412,7 @@ export function BandejaOperacionPage() {
 
             <form onSubmit={handleConfirm} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-semibold text-[#27272a]">
                   {modalMode === 'NOVEDAD'
                     ? 'Observación de novedad (obligatoria)'
                     : 'Observación operativa (opcional)'}
@@ -356,7 +423,7 @@ export function BandejaOperacionPage() {
                   value={observacion}
                   onChange={(e) => setObservacion(e.target.value)}
                   placeholder="Describe el movimiento o novedad registrada en sede..."
-                  className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                  className="mt-1.5 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 text-sm focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20"
                 />
               </div>
 
@@ -364,14 +431,14 @@ export function BandejaOperacionPage() {
                 <button
                   type="button"
                   onClick={() => setModalMode(null)}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  className="rounded-md border border-[#d6d3cb] px-4 py-2 text-xs font-semibold text-[#52525b] hover:bg-[#efece3]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={updateEstadoMutation.isPending}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#10b981] px-4 py-2 text-xs font-semibold text-[#0d0e15] hover:bg-[#34d399] disabled:opacity-60"
                 >
                   {updateEstadoMutation.isPending && (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />

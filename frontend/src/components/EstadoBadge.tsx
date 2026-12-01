@@ -3,30 +3,34 @@ import type { EstadoEnvio, EstadoLaboral, ModalidadEntrega } from '../api/types'
 
 const ESTADO_ENVIO_STYLES: Record<
   EstadoEnvio,
-  { bg: string; text: string; ring: string; Icon: typeof Clock }
+  { bg: string; text: string; ring: string; dot: string; Icon: typeof Clock }
 > = {
   Admitido: {
-    bg: 'bg-slate-100',
-    text: 'text-slate-700',
-    ring: 'ring-slate-200',
+    bg: 'bg-amber-50',
+    text: 'text-amber-800',
+    ring: 'ring-amber-200',
+    dot: 'bg-amber-500',
     Icon: Clock,
   },
   'En tránsito': {
-    bg: 'bg-blue-50',
-    text: 'text-blue-700',
-    ring: 'ring-blue-200',
+    bg: 'bg-[#18181b]',
+    text: 'text-[#34d399]',
+    ring: 'ring-[#27272a]',
+    dot: 'bg-[#10b981]',
     Icon: Truck,
   },
   'En reparto': {
-    bg: 'bg-amber-50',
-    text: 'text-amber-700',
-    ring: 'ring-amber-200',
+    bg: 'bg-[#ccfbf1]',
+    text: 'text-[#0f766e]',
+    ring: 'ring-[#99f6e4]',
+    dot: 'bg-[#14b8a6]',
     Icon: PackageCheck,
   },
   Entregado: {
-    bg: 'bg-emerald-50',
-    text: 'text-emerald-700',
-    ring: 'ring-emerald-200',
+    bg: 'bg-[#dcfce7]',
+    text: 'text-[#065f46]',
+    ring: 'ring-[#a7f3d0]',
+    dot: 'bg-[#10b981]',
     Icon: CheckCircle2,
   },
 };
@@ -37,7 +41,7 @@ export function EstadoBadge({ estado }: { estado: EstadoEnvio }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${style.bg} ${style.text} ${style.ring}`}
+      className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${style.bg} ${style.text} ${style.ring}`}
     >
       <Icon className="h-3.5 w-3.5" />
       {estado}
@@ -49,10 +53,10 @@ export function ModalidadBadge({ modalidad }: { modalidad: ModalidadEntrega }) {
   const isSucursal = modalidad === 'SUCURSAL';
   return (
     <span
-      className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${
+      className={`inline-flex items-center rounded px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset ${
         isSucursal
-          ? 'bg-indigo-50 text-indigo-700 ring-indigo-200'
-          : 'bg-sky-50 text-sky-700 ring-sky-200'
+          ? 'bg-[#e8f8f1] text-[#065f46] ring-[#a7f3d0]'
+          : 'bg-[#efece3] text-[#27272a] ring-[#d6d3cb]'
       }`}
     >
       {isSucursal ? 'Sucursal' : 'Domicilio'}
@@ -61,9 +65,9 @@ export function ModalidadBadge({ modalidad }: { modalidad: ModalidadEntrega }) {
 }
 
 const LABORAL_STYLES: Record<EstadoLaboral, string> = {
-  ACTIVO: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-  VACACIONES: 'bg-amber-50 text-amber-700 ring-amber-200',
-  INACTIVO: 'bg-slate-100 text-slate-600 ring-slate-200',
+  ACTIVO: 'bg-[#dcfce7] text-[#065f46] ring-[#a7f3d0]',
+  VACACIONES: 'bg-amber-50 text-amber-800 ring-amber-200',
+  INACTIVO: 'bg-[#efece3] text-[#52525b] ring-[#d6d3cb]',
   SUSPENDIDO: 'bg-rose-50 text-rose-700 ring-rose-200',
 };
 
@@ -71,7 +75,7 @@ export function EstadoLaboralBadge({ estado }: { estado: EstadoLaboral }) {
   const cls = LABORAL_STYLES[estado] ?? LABORAL_STYLES.INACTIVO;
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${cls}`}
+      className={`inline-flex items-center rounded px-2.5 py-0.5 font-mono text-[11px] font-semibold ring-1 ring-inset ${cls}`}
     >
       {estado}
     </span>

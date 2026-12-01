@@ -348,4 +348,23 @@ BEGIN
 END
 $$;
 
+-- 13) Prueba: impedir auto-envío (dni_remitente = dni_destinatario)
+RESET ROLE;
+DO $$
+BEGIN
+    INSERT INTO envio (
+        dni_remitente, dni_destinatario, id_empleado_admision, id_sede_origen,
+        modalidad_entrega, id_sede_destino, direccion_destino, ciudad_destino,
+        peso_kg, largo_cm, ancho_cm, alto_cm, valor_declarado
+    ) VALUES (
+        '2000000001', '2000000001', '1000000002', 1,
+        'DOMICILIO', NULL, 'Calle 1 # 2-3', 'Bogotá',
+        1.0, 10.0, 10.0, 10.0, 0
+    );
+    RAISE EXCEPTION 'Debió fallar envío con mismo DNI para remitente y destinatario';
+EXCEPTION WHEN raise_exception OR check_violation THEN
+    RAISE NOTICE '13) OK -> Bloqueo de auto-envío (remitente = destinatario) verificado.';
+END
+$$;
+
 ROLLBACK; -- Mantiene la BD limpia tras la suite de pruebas

@@ -38,18 +38,19 @@ export function EstadoStepper({ estadoActual }: EstadoStepperProps) {
     <div className="w-full">
       <ol className="grid grid-cols-1 gap-4 sm:grid-cols-4">
         {ESTADOS_ENVIO.map((step, index) => {
-          const isCompleted = index < activeIdx || (estadoActual === 'Entregado' && index === activeIdx);
+          const isCompleted =
+            index < activeIdx || (estadoActual === 'Entregado' && index === activeIdx);
           const isCurrent = index === activeIdx && estadoActual !== 'Entregado';
           const meta = STEP_META[step];
           const { Icon } = meta;
 
           const circleClass = isCompleted
-            ? 'border-emerald-600 bg-emerald-600 text-white'
+            ? 'border-[#10b981] bg-[#10b981] text-[#0d0e15]'
             : isCurrent
-              ? 'border-blue-600 bg-blue-50 text-blue-700 ring-4 ring-blue-100'
-              : 'border-slate-300 bg-white text-slate-400';
+              ? 'border-[#059669] bg-[#e8f8f1] text-[#065f46] ring-4 ring-[#10b981]/20'
+              : 'border-[#d6d3cb] bg-[#faf8f2] text-[#a1a1aa]';
 
-          const barClass = index < activeIdx ? 'bg-emerald-500' : 'bg-slate-200';
+          const barClass = index < activeIdx ? 'bg-[#10b981]' : 'bg-[#e8e5df]';
 
           return (
             <li key={step} className="relative flex flex-col">
@@ -68,15 +69,15 @@ export function EstadoStepper({ estadoActual }: EstadoStepperProps) {
                 <p
                   className={`text-sm font-semibold ${
                     isCompleted
-                      ? 'text-emerald-700'
+                      ? 'text-[#059669]'
                       : isCurrent
-                        ? 'text-blue-700'
-                        : 'text-slate-500'
+                        ? 'text-[#065f46]'
+                        : 'text-[#71717a]'
                   }`}
                 >
                   {meta.label}
                 </p>
-                <p className="text-xs text-slate-500">{meta.description}</p>
+                <p className="text-xs text-[#71717a]">{meta.description}</p>
               </div>
             </li>
           );

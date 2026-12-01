@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, KeyRound, Loader2, Lock, Package, ShieldAlert } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Lock, Package, ShieldCheck, User } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { extractErrorMessage } from '../api/client';
@@ -6,67 +6,15 @@ import { useAuth } from '../auth/AuthContext';
 import { FeedbackBanner } from '../components/FeedbackBanner';
 import { getDefaultRouteForRole } from '../utils/format';
 
-interface DemoAccount {
-  rol: string;
-  nombre: string;
-  identificador: string;
-  detalle: string;
-}
-
-const DEMO_ACCOUNTS: DemoAccount[] = [
-  {
-    rol: 'ADMIN',
-    nombre: 'Laura Mendoza',
-    identificador: 'admin@servientrega.local',
-    detalle: 'DNI 1000000001 • Sede Bogotá',
-  },
-  {
-    rol: 'EMPLEADO',
-    nombre: 'Carlos Gómez',
-    identificador: 'carlos.gomez@servientrega.local',
-    detalle: 'DNI 1000000002 • Admisión Bogotá',
-  },
-  {
-    rol: 'EMPLEADO',
-    nombre: 'Mariana Salazar',
-    identificador: 'mariana.salazar@servientrega.local',
-    detalle: 'DNI 1000000003 • Tránsito Medellín',
-  },
-  {
-    rol: 'EMPLEADO',
-    nombre: 'Andrés Paredes',
-    identificador: 'andres.paredes@servientrega.local',
-    detalle: 'DNI 1000000004 • Entrega Cali',
-  },
-  {
-    rol: 'CLIENTE',
-    nombre: 'Mateo Vargas',
-    identificador: 'mateo.vargas@correo.com',
-    detalle: 'DNI 2000000001 • Remitente',
-  },
-  {
-    rol: 'CLIENTE',
-    nombre: 'Valentina Torres',
-    identificador: 'valentina.torres@correo.com',
-    detalle: 'DNI 2000000002 • Remitente/Dest.',
-  },
-  {
-    rol: 'CLIENTE',
-    nombre: 'Comercializadora Andina',
-    identificador: 'despachos@andina.com.co',
-    detalle: 'NIT 900123456-1 • Empresa',
-  },
-];
-
 export function LoginPage() {
   const { isAuthenticated, isInitializing, user, login } = useAuth();
   const navigate = useNavigate();
 
   const [identificador, setIdentificador] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showDemo, setShowDemo] = useState(false);
 
   if (!isInitializing && isAuthenticated && user) {
     return <Navigate to={getDefaultRouteForRole(user.rol)} replace />;
@@ -87,150 +35,189 @@ export function LoginPage() {
     }
   };
 
-  const applyDemoAccount = (account: DemoAccount) => {
-    setIdentificador(account.identificador);
-    setPassword('ClaveDemo2026*');
-    setErrorMessage(null);
-  };
-
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 px-4 py-10">
-      <div className="mx-auto w-full max-w-md">
-        <div className="mb-6 flex flex-col items-center text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/30">
-            <Package className="h-6 w-6" />
+    <div
+      className="flex min-h-screen flex-col justify-between bg-[#121215] text-[#f4f4f5]"
+      style={{
+        backgroundImage:
+          'radial-gradient(circle at 50% 45%, rgba(16, 185, 129, 0.08), transparent 55%)',
+      }}
+    >
+      {/* Barra superior */}
+      <header className="border-b border-[#27272a]/80 bg-[#121215]/90 px-6 py-2.5 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between text-xs">
+          <div className="flex items-center gap-2.5">
+            <span className="h-2 w-2 rounded-full bg-[#10b981] shadow-[0_0_0_2px_rgba(16,185,129,0.2)]" />
+            <span className="font-medium text-[#e4e4e7]">Servicios Operativos: Normal</span>
+            <span className="text-[#3f3f46]">|</span>
+            <span className="font-mono text-[11px] text-[#a1a1aa]">Portal Central</span>
           </div>
-          <h1 className="mt-4 text-2xl font-bold tracking-tight text-white">ServiEntrega</h1>
-          <p className="mt-1 text-sm text-slate-300">
-            Plataforma de Gestión Logística y Trazabilidad Segura
-          </p>
+          <div className="hidden items-center gap-2 font-mono text-[11px] text-[#a1a1aa] sm:flex">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#10b981]" />
+            <span>Acceso Autenticado</span>
+          </div>
         </div>
+      </header>
 
-        <div className="rounded-2xl border border-slate-200/10 bg-white p-6 shadow-2xl sm:p-8">
-          <div className="mb-5">
-            <h2 className="text-lg font-bold text-slate-900">Iniciar sesión</h2>
-            <p className="mt-1 text-xs text-slate-500">
-              Ingresa con tu correo electrónico o número de DNI/NIT.
+      {/* Contenido central */}
+      <main className="flex flex-1 items-center justify-center px-4 py-12">
+        <div className="w-full max-w-[440px]">
+          <div className="mb-6 flex flex-col items-center text-center">
+            <div className="relative flex h-12 w-12 items-center justify-center rounded-[7px] border border-[#10b981]/40 bg-[#18181b] shadow-inner">
+              <div className="absolute inset-0 rounded-[7px] bg-[#10b981]/10 blur-[4px]" />
+              <Package className="relative h-6 w-6 text-[#10b981]" />
+            </div>
+            <div className="mt-3 flex items-center gap-1.5">
+              <h1 className="text-xl font-bold tracking-tight text-[#f4f4f5]">ServiEntrega</h1>
+              <span className="h-1.5 w-1.5 rounded-full bg-[#10b981] shadow-[0_1px_2px_rgba(16,185,129,0.5)]" />
+            </div>
+            <p className="mt-1 font-mono text-[11px] uppercase tracking-[1.1px] text-[#a1a1aa]">
+              TRAZABILIDAD &amp; OPERACIONES LOGÍSTICAS
             </p>
           </div>
 
-          {errorMessage && (
-            <div className="mb-4">
-              <FeedbackBanner
-                type="error"
-                message={errorMessage}
-                onDismiss={() => setErrorMessage(null)}
-              />
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label htmlFor="identificador" className="block text-xs font-semibold text-slate-700">
-                Correo electrónico o DNI / NIT
-              </label>
-              <input
-                id="identificador"
-                type="text"
-                required
-                autoComplete="username"
-                placeholder="ej. mateo.vargas@correo.com o 2000000001"
-                value={identificador}
-                onChange={(e) => setIdentificador(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="password" className="block text-xs font-semibold text-slate-700">
-                Contraseña
-              </label>
-              <input
-                id="password"
-                type="password"
-                required
-                autoComplete="current-password"
-                placeholder="••••••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 disabled:opacity-60"
-            >
-              {isSubmitting ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Lock className="h-4 w-4" />
-              )}
-              Ingresar al sistema
-            </button>
-          </form>
-
-          <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs">
-            <span className="text-slate-500">¿Eres cliente nuevo?</span>
-            <Link to="/registro" className="font-semibold text-blue-600 hover:text-blue-700">
-              Crear cuenta de cliente
-            </Link>
-          </div>
-
-          <div className="mt-4 flex items-start gap-2 rounded-lg bg-slate-50 p-3 text-[11px] text-slate-600">
-            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
-            <span>
-              Por seguridad y protección de datos (RLS), el seguimiento de guías requiere
-              autenticación previa.
-            </span>
-          </div>
-        </div>
-
-        {/* Panel discreto de credenciales demo */}
-        <div className="mt-4 rounded-xl border border-white/10 bg-slate-900/60 text-slate-200 backdrop-blur">
-          <button
-            type="button"
-            onClick={() => setShowDemo((prev) => !prev)}
-            className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-medium text-slate-300 hover:text-white"
-          >
-            <span className="flex items-center gap-2">
-              <KeyRound className="h-3.5 w-3.5 text-amber-400" />
-              Credenciales demo de prueba (contraseña: <code className="text-amber-300">ClaveDemo2026*</code>)
-            </span>
-            {showDemo ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-          </button>
-
-          {showDemo && (
-            <div className="border-t border-white/10 p-3">
-              <p className="mb-2 text-[11px] text-slate-400">
-                Haz clic en una cuenta para autocompletar el formulario:
+          <div className="rounded-[7px] border border-[#27272a] bg-[#18181b] p-7 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.6)] sm:p-8">
+            <div className="mb-6">
+              <h2 className="text-lg font-semibold tracking-tight text-[#f4f4f5]">
+                Iniciar sesión en la plataforma
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-[#a1a1aa]">
+                Acceso unificado para clientes registrados, personal operativo y administración
+                central.
               </p>
-              <div className="grid gap-1.5">
-                {DEMO_ACCOUNTS.map((acc) => (
+            </div>
+
+            {errorMessage && (
+              <div className="mb-4">
+                <FeedbackBanner
+                  type="error"
+                  message={errorMessage}
+                  onDismiss={() => setErrorMessage(null)}
+                />
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label
+                  htmlFor="identificador"
+                  className="block text-xs font-medium text-[#d4d4d8]"
+                >
+                  Correo electrónico o DNI / NIT
+                </label>
+                <div className="relative mt-1.5">
+                  <User className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#71717a]" />
+                  <input
+                    id="identificador"
+                    type="text"
+                    required
+                    autoComplete="username"
+                    placeholder="ej. usuario@correo.com o documento"
+                    value={identificador}
+                    onChange={(e) => setIdentificador(e.target.value)}
+                    className="w-full rounded-[6px] border border-[#27272a] bg-[#121215] py-2.5 pl-9 pr-3 text-sm text-[#f4f4f5] placeholder:text-[#71717a] focus:border-[#10b981] focus:outline-none focus:ring-2 focus:ring-[#10b981]/20"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="password" className="block text-xs font-medium text-[#d4d4d8]">
+                  Contraseña
+                </label>
+                <div className="relative mt-1.5">
+                  <Lock className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#71717a]" />
+                  <input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    autoComplete="current-password"
+                    placeholder="••••••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full rounded-[6px] border border-[#27272a] bg-[#121215] py-2.5 pl-9 pr-20 font-mono text-sm text-[#f4f4f5] placeholder:text-[#71717a] focus:border-[#10b981] focus:outline-none focus:ring-2 focus:ring-[#10b981]/20"
+                  />
                   <button
-                    key={acc.identificador}
                     type="button"
-                    onClick={() => applyDemoAccount(acc)}
-                    className="flex items-center justify-between rounded-lg bg-slate-800/80 px-3 py-2 text-left text-xs transition-colors hover:bg-slate-700/80"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute right-2.5 top-2 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium text-[#a1a1aa] hover:text-[#f4f4f5]"
                   >
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold text-white">
-                        {acc.nombre}{' '}
-                        <span className="font-normal text-slate-400">({acc.identificador})</span>
-                      </p>
-                      <p className="truncate text-[11px] text-slate-400">{acc.detalle}</p>
-                    </div>
-                    <span className="ml-2 shrink-0 rounded bg-blue-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-blue-300">
-                      {acc.rol}
-                    </span>
+                    {showPassword ? (
+                      <>
+                        <EyeOff className="h-3.5 w-3.5" />
+                        Ocultar
+                      </>
+                    ) : (
+                      <>
+                        <Eye className="h-3.5 w-3.5" />
+                        Mostrar
+                      </>
+                    )}
                   </button>
-                ))}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end pt-1">
+                <span className="inline-flex items-center gap-1.5 rounded border border-[#3f3f46] bg-[#121215] px-2 py-0.5 font-mono text-[10px] text-[#d4d4d8]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#10b981]" />
+                  RLS Activo
+                </span>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="flex w-full items-center justify-center gap-2 rounded-[6px] bg-[#10b981] px-4 py-2.5 text-sm font-semibold text-[#0e0e11] shadow-[0_4px_6px_-1px_rgba(16,185,129,0.15)] transition-colors hover:bg-[#34d399] disabled:opacity-60"
+              >
+                {isSubmitting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Lock className="h-4 w-4" />
+                )}
+                Ingresar al sistema
+              </button>
+            </form>
+
+            <div className="relative my-6">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-[#27272a]" />
+              </div>
+              <div className="relative flex justify-center">
+                <span className="bg-[#18181b] px-2 font-mono text-[10px] uppercase tracking-wider text-[#71717a]">
+                  O
+                </span>
               </div>
             </div>
-          )}
+
+            <div className="text-center text-xs">
+              <span className="text-[#a1a1aa]">¿Eres cliente nuevo? </span>
+              <Link to="/registro" className="font-medium text-[#10b981] hover:text-[#34d399]">
+                Crear cuenta de cliente
+              </Link>
+            </div>
+
+            <div className="mt-6 flex items-start gap-2.5 rounded-[6px] border border-[#27272a]/80 bg-[#121215] p-3 text-[11px] leading-relaxed text-[#a1a1aa]">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#10b981]" />
+              <span>
+                <strong className="font-medium text-[#e4e4e7]">
+                  Plataforma oficial certificada.
+                </strong>{' '}
+                Todas las consultas de guías y envíos están protegidas por autenticación y control
+                de acceso a nivel de fila (RLS).
+              </span>
+            </div>
+          </div>
         </div>
-      </div>
+      </main>
+
+      {/* Pie de página */}
+      <footer className="border-t border-[#27272a]/80 bg-[#121215]/90 px-6 py-4 text-xs text-[#a1a1aa]">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 sm:flex-row">
+          <span>ServiEntrega S.A. © 2026. Sistema de Trazabilidad Logística.</span>
+          <span className="font-mono text-[11px] text-[#71717a]">
+            Seguridad RBAC • PostgreSQL RLS
+          </span>
+        </div>
+      </footer>
     </div>
   );
 }

@@ -16,7 +16,7 @@ interface CotizadorCardProps {
 
 export function CotizadorCard({
   title = 'Calculadora de Cotización de Flete',
-  subtitle = 'Calcula en PostgreSQL (fn_cotizar_flete) el mayor entre peso real y peso volumétrico más seguro.',
+  subtitle,
   initialValues,
   onQuoted,
   compact = false,
@@ -66,14 +66,14 @@ export function CotizadorCard({
   };
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+    <div className="rounded-lg border border-[#e8e5df] bg-[#fffdf9] p-5 shadow-sm">
+      <div className="flex items-center gap-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#e8f8f1] text-[#059669] ring-1 ring-[#a7f3d0]">
           <Calculator className="h-5 w-5" />
         </div>
         <div>
-          <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-          <p className="text-xs text-slate-500">{subtitle}</p>
+          <h3 className="text-base font-bold text-[#0d0e15]">{title}</h3>
+          {subtitle && <p className="text-xs text-[#52525b]">{subtitle}</p>}
         </div>
       </div>
 
@@ -84,7 +84,9 @@ export function CotizadorCard({
           }`}
         >
           <div>
-            <label className="block text-xs font-medium text-slate-700">Peso (kg)</label>
+            <label className="block font-mono text-[11px] font-semibold uppercase tracking-wide text-[#52525b]">
+              Peso (kg)
+            </label>
             <input
               type="number"
               step="0.001"
@@ -92,11 +94,13 @@ export function CotizadorCard({
               required
               value={pesoKg}
               onChange={(e) => setPesoKg(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="mt-1 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 font-mono text-sm text-[#09090b] focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700">Largo (cm)</label>
+            <label className="block font-mono text-[11px] font-semibold uppercase tracking-wide text-[#52525b]">
+              Largo (cm)
+            </label>
             <input
               type="number"
               step="0.1"
@@ -104,11 +108,13 @@ export function CotizadorCard({
               required
               value={largoCm}
               onChange={(e) => setLargoCm(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="mt-1 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 font-mono text-sm text-[#09090b] focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700">Ancho (cm)</label>
+            <label className="block font-mono text-[11px] font-semibold uppercase tracking-wide text-[#52525b]">
+              Ancho (cm)
+            </label>
             <input
               type="number"
               step="0.1"
@@ -116,11 +122,13 @@ export function CotizadorCard({
               required
               value={anchoCm}
               onChange={(e) => setAnchoCm(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="mt-1 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 font-mono text-sm text-[#09090b] focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700">Alto (cm)</label>
+            <label className="block font-mono text-[11px] font-semibold uppercase tracking-wide text-[#52525b]">
+              Alto (cm)
+            </label>
             <input
               type="number"
               step="0.1"
@@ -128,11 +136,11 @@ export function CotizadorCard({
               required
               value={altoCm}
               onChange={(e) => setAltoCm(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="mt-1 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 font-mono text-sm text-[#09090b] focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20"
             />
           </div>
           <div className={compact ? 'col-span-2 sm:col-span-2' : ''}>
-            <label className="block text-xs font-medium text-slate-700">
+            <label className="block font-mono text-[11px] font-semibold uppercase tracking-wide text-[#52525b]">
               Valor declarado (COP)
             </label>
             <input
@@ -142,7 +150,7 @@ export function CotizadorCard({
               required
               value={valorDeclarado}
               onChange={(e) => setValorDeclarado(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="mt-1 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 font-mono text-sm text-[#09090b] focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20"
             />
           </div>
         </div>
@@ -151,7 +159,7 @@ export function CotizadorCard({
           <button
             type="submit"
             disabled={mutation.isPending}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-md bg-[#10b981] px-4 py-2 text-sm font-semibold text-[#0d0e15] shadow-sm transition-colors hover:bg-[#34d399] disabled:opacity-60"
           >
             {mutation.isPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -170,31 +178,31 @@ export function CotizadorCard({
       </form>
 
       {quote && (
-        <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200/80 pb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-emerald-800">
-              Cotización oficial ({quote.nombre_tarifa})
+        <div className="mt-4 rounded-lg border border-[#27272a] bg-[#121215] p-4 text-[#f4f4f5]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#27272a] pb-2.5">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#a1a1aa]">
+              Cotización ({quote.nombre_tarifa})
             </span>
-            <span className="text-lg font-bold text-emerald-700">
+            <span className="font-mono text-xl font-bold text-[#4edea3]">
               {formatCurrency(quote.costo_total)}
             </span>
           </div>
           <dl className="mt-3 grid grid-cols-3 gap-3 text-xs">
             <div>
-              <dt className="text-slate-500">Peso real</dt>
-              <dd className="font-semibold text-slate-800">
+              <dt className="text-[#a1a1aa]">Peso real</dt>
+              <dd className="mt-0.5 font-mono font-semibold text-[#f4f4f5]">
                 {formatDecimal(quote.peso_real_kg, ' kg')}
               </dd>
             </div>
             <div>
-              <dt className="text-slate-500">Peso volumétrico</dt>
-              <dd className="font-semibold text-slate-800">
+              <dt className="text-[#a1a1aa]">Peso volumétrico</dt>
+              <dd className="mt-0.5 font-mono font-semibold text-[#f4f4f5]">
                 {formatDecimal(quote.peso_volumetrico_kg, ' kg')}
               </dd>
             </div>
             <div>
-              <dt className="text-slate-500">Peso facturable</dt>
-              <dd className="font-semibold text-blue-700">
+              <dt className="text-[#a1a1aa]">Peso facturable</dt>
+              <dd className="mt-0.5 font-mono font-semibold text-[#34d399]">
                 {formatDecimal(quote.peso_facturable_kg, ' kg')}
               </dd>
             </div>

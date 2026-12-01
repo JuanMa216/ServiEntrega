@@ -70,4 +70,31 @@ describe('EnviosService', () => {
     expect(sql).toContain('ILIKE $2');
     expect(params).toEqual(['Admitido', '%GUIA-2026%']);
   });
+
+  it('debe rechazar auto-envío cuando remitente y destinatario tienen el mismo DNI', async () => {
+    await expect(
+      service.create(
+        {
+          dniNit: '1000000002',
+          correo: 'carlos@servientrega.local',
+          nombres: 'Carlos',
+          apellidos: 'Gómez',
+          rol: 'EMPLEADO',
+          idSede: 1,
+        },
+        {
+          dni_remitente: '2000000001',
+          dni_destinatario: '2000000001',
+          modalidad_entrega: 'DOMICILIO',
+          direccion_destino: 'Calle 10 # 20-30',
+          ciudad_destino: 'Medellín',
+          peso_kg: 2,
+          largo_cm: 20,
+          ancho_cm: 20,
+          alto_cm: 10,
+          valor_declarado: 50000,
+        },
+      ),
+    ).rejects.toThrow('DNI/NIT distinto');
+  });
 });

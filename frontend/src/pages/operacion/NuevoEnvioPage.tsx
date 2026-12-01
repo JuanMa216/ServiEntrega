@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  AlertTriangle,
   Calculator,
   CheckCircle2,
   Loader2,
@@ -52,7 +53,6 @@ export function NuevoEnvioPage() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<CreateEnvioResponse | null>(null);
 
-  // Modal rápido para crear cliente
   const [quickClientTarget, setQuickClientTarget] = useState<'REMITENTE' | 'DESTINATARIO' | null>(
     null,
   );
@@ -85,11 +85,13 @@ export function NuevoEnvioPage() {
     }
   }, [idSedeOrigen, sedesActivas, user?.id_sede]);
 
-  // Al cambiar destinatario en DOMICILIO, si dirección está vacía, sugerimos la del cliente seleccionado
   const selectedDestinatario = useMemo(
     () => clientes.find((c) => c.dni_nit === dniDestinatario),
     [clientes, dniDestinatario],
   );
+
+  const sameSenderRecipient =
+    Boolean(dniRemitente) && Boolean(dniDestinatario) && dniRemitente === dniDestinatario;
 
   const cotizarMutation = useMutation({
     mutationFn: () =>
@@ -184,6 +186,11 @@ export function NuevoEnvioPage() {
       return;
     }
 
+    if (dniRemitente.trim() === dniDestinatario.trim()) {
+      setSubmitError('El remitente y el destinatario deben tener un DNI/NIT distinto.');
+      return;
+    }
+
     const dto: CreateEnvioDto = {
       dni_remitente: dniRemitente,
       dni_destinatario: dniDestinatario,
@@ -239,37 +246,40 @@ export function NuevoEnvioPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Admisión de Nuevo Envío</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Emite una nueva guía con cálculo determinístico de flete y registro automático del
-          Evento Cero (<span className="font-semibold">Admitido</span>).
-        </p>
+        <span className="inline-block rounded-sm bg-[#27272a] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#4edea3]">
+          ADMISIÓN DE ENCOMIENDAS
+        </span>
+        <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#0d0e15] sm:text-3xl">
+          Admisión de Nuevo Envío
+        </h1>
       </div>
 
       {receipt && (
-        <div className="rounded-2xl border-2 border-emerald-300 bg-emerald-50 p-6 shadow-sm">
+        <div className="rounded-lg border border-[#10b981]/50 bg-[#121215] p-6 text-[#f4f4f5] shadow-md">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div className="flex items-start gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-[#10b981] text-[#0d0e15]">
                 <CheckCircle2 className="h-6 w-6" />
               </div>
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#4edea3]">
                   Comprobante de admisión generado
                 </p>
-                <h2 className="mt-0.5 font-mono text-2xl font-bold text-slate-900">
+                <h2 className="mt-0.5 font-mono text-2xl font-bold text-white">
                   {receipt.numero_guia}
                 </h2>
-                <p className="mt-1 text-xs text-slate-600">
+                <p className="mt-1 text-xs text-[#a1a1aa]">
                   Admitido: {formatDateTime(receipt.fecha_admision)} • Destino:{' '}
                   {receipt.direccion_destino} ({receipt.ciudad_destino})
                 </p>
               </div>
             </div>
 
-            <div className="rounded-xl bg-white px-5 py-3 text-right ring-1 ring-emerald-200">
-              <span className="block text-xs text-slate-500">Costo total facturado</span>
-              <span className="text-2xl font-bold text-emerald-700">
+            <div className="rounded-md border border-[#27272a] bg-[#18181b] px-5 py-3 text-right">
+              <span className="block font-mono text-[10px] uppercase tracking-wider text-[#a1a1aa]">
+                Costo total facturado
+              </span>
+              <span className="font-mono text-2xl font-bold text-[#4edea3]">
                 {formatCurrency(receipt.costo_total)}
               </span>
             </div>
@@ -278,14 +288,14 @@ export function NuevoEnvioPage() {
           <div className="mt-4 flex flex-wrap gap-3">
             <Link
               to={`/operacion/envios/${encodeURIComponent(receipt.numero_guia)}`}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+              className="rounded-md bg-[#10b981] px-4 py-2 text-xs font-semibold text-[#0d0e15] hover:bg-[#34d399]"
             >
               Ver detalle de la guía
             </Link>
             <button
               type="button"
               onClick={resetForNewShipment}
-              className="rounded-lg border border-emerald-300 bg-white px-4 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+              className="rounded-md border border-[#27272a] bg-[#18181b] px-4 py-2 text-xs font-semibold text-[#e4e4e7] hover:bg-[#27272a]"
             >
               Registrar otro envío
             </button>
@@ -302,22 +312,21 @@ export function NuevoEnvioPage() {
       )}
 
       <form onSubmit={handleSubmitEnvio} className="grid gap-6 lg:grid-cols-3">
-        {/* Columna principal */}
-        <div className="space-y-6 lg:col-span-2">
-          {/* Clientes */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="space-y-5 lg:col-span-2">
+          {/* 1. Clientes */}
+          <div className="rounded-lg border border-[#e8e5df] bg-[#fffdf9] p-5 shadow-sm">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-              <h2 className="text-sm font-bold text-slate-900">
+              <h2 className="text-sm font-bold text-[#0d0e15]">
                 1. Remitente y Destinatario
               </h2>
               <div className="relative w-full sm:w-64">
-                <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#71717a]" />
                 <input
                   type="text"
                   value={clienteSearch}
                   onChange={(e) => setClienteSearch(e.target.value)}
                   placeholder="Filtrar clientes por DNI o nombre..."
-                  className="w-full rounded-lg border border-slate-300 py-1.5 pl-9 pr-3 text-xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] py-1.5 pl-9 pr-3 text-xs focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20"
                 />
               </div>
             </div>
@@ -325,14 +334,14 @@ export function NuevoEnvioPage() {
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-slate-700">Remitente</label>
+                  <label className="text-xs font-semibold text-[#27272a]">Remitente</label>
                   <button
                     type="button"
                     onClick={() => {
                       setQuickError(null);
                       setQuickClientTarget('REMITENTE');
                     }}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#059669] hover:text-[#047857]"
                   >
                     <UserPlus className="h-3.5 w-3.5" />
                     Nuevo cliente
@@ -342,27 +351,31 @@ export function NuevoEnvioPage() {
                   required
                   value={dniRemitente}
                   onChange={(e) => setDniRemitente(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="mt-1.5 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 text-sm focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20"
                 >
                   <option value="">Selecciona remitente...</option>
-                  {clientes.map((c) => (
-                    <option key={c.dni_nit} value={c.dni_nit}>
-                      {c.nombres} {c.apellidos} ({c.dni_nit})
-                    </option>
-                  ))}
+                  {clientes.map((c) => {
+                    const isDest = Boolean(dniDestinatario) && c.dni_nit === dniDestinatario;
+                    return (
+                      <option key={c.dni_nit} value={c.dni_nit} disabled={isDest}>
+                        {c.nombres} {c.apellidos} ({c.dni_nit})
+                        {isDest ? ' — Ya es destinatario' : ''}
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
 
               <div>
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-slate-700">Destinatario</label>
+                  <label className="text-xs font-semibold text-[#27272a]">Destinatario</label>
                   <button
                     type="button"
                     onClick={() => {
                       setQuickError(null);
                       setQuickClientTarget('DESTINATARIO');
                     }}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#059669] hover:text-[#047857]"
                   >
                     <UserPlus className="h-3.5 w-3.5" />
                     Nuevo cliente
@@ -372,33 +385,44 @@ export function NuevoEnvioPage() {
                   required
                   value={dniDestinatario}
                   onChange={(e) => handleSelectDestinatario(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="mt-1.5 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 text-sm focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20"
                 >
                   <option value="">Selecciona destinatario...</option>
-                  {clientes.map((c) => (
-                    <option key={c.dni_nit} value={c.dni_nit}>
-                      {c.nombres} {c.apellidos} ({c.dni_nit})
-                    </option>
-                  ))}
+                  {clientes.map((c) => {
+                    const isRem = Boolean(dniRemitente) && c.dni_nit === dniRemitente;
+                    return (
+                      <option key={c.dni_nit} value={c.dni_nit} disabled={isRem}>
+                        {c.nombres} {c.apellidos} ({c.dni_nit})
+                        {isRem ? ' — Ya es remitente' : ''}
+                      </option>
+                    );
+                  })}
                 </select>
                 {selectedDestinatario && (
-                  <p className="mt-1 text-[11px] text-slate-500">
+                  <p className="mt-1 text-[11px] text-[#71717a]">
                     Dir. registrada: {selectedDestinatario.direccion_residencia}
                   </p>
                 )}
               </div>
             </div>
+
+            {sameSenderRecipient && (
+              <div className="mt-3 flex items-center gap-2 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+                El remitente y el destinatario deben tener un DNI/NIT distinto.
+              </div>
+            )}
           </div>
 
-          {/* Ruta y Modalidad */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="text-sm font-bold text-slate-900">
+          {/* 2. Ruta y Modalidad */}
+          <div className="rounded-lg border border-[#e8e5df] bg-[#fffdf9] p-5 shadow-sm">
+            <h2 className="text-sm font-bold text-[#0d0e15]">
               2. Sede de Origen y Modalidad de Entrega
             </h2>
 
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-semibold text-[#27272a]">
                   Sede de admisión (origen)
                 </label>
                 {user?.rol === 'ADMINISTRADOR' ? (
@@ -406,7 +430,7 @@ export function NuevoEnvioPage() {
                     required
                     value={idSedeOrigen}
                     onChange={(e) => setIdSedeOrigen(e.target.value)}
-                    className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                    className="mt-1.5 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 text-sm focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20"
                   >
                     {sedesActivas.map((s) => (
                       <option key={s.id_sede} value={s.id_sede}>
@@ -423,13 +447,13 @@ export function NuevoEnvioPage() {
                         ? `${profile.sede_nombre} (${profile.sede_ciudad ?? ''})`
                         : `Sede asignada #${user?.id_sede ?? ''}`
                     }
-                    className="mt-1.5 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600"
+                    className="mt-1.5 w-full rounded-md border border-[#e8e5df] bg-[#efece3] px-3 py-2 text-sm text-[#52525b]"
                   />
                 )}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-semibold text-[#27272a]">
                   Modalidad de entrega
                 </label>
                 <div className="mt-1.5 grid grid-cols-2 gap-2">
@@ -438,10 +462,10 @@ export function NuevoEnvioPage() {
                       key={mod}
                       type="button"
                       onClick={() => handleModalidadChange(mod)}
-                      className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
+                      className={`rounded-md border px-3 py-2 text-xs font-semibold transition-colors ${
                         modalidad === mod
-                          ? 'border-blue-600 bg-blue-50 text-blue-700'
-                          : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'
+                          ? 'border-[#10b981] bg-[#e8f8f1] text-[#065f46]'
+                          : 'border-[#d6d3cb] bg-[#faf8f2] text-[#52525b] hover:bg-[#efece3]'
                       }`}
                     >
                       {mod === 'DOMICILIO' ? 'A Domicilio' : 'Reclamo en Sucursal'}
@@ -453,14 +477,14 @@ export function NuevoEnvioPage() {
 
             {modalidad === 'SUCURSAL' ? (
               <div className="mt-4">
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-semibold text-[#27272a]">
                   Sede de destino (sucursal activa)
                 </label>
                 <select
                   required
                   value={idSedeDestino}
                   onChange={(e) => setIdSedeDestino(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="mt-1.5 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 text-sm focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20"
                 >
                   <option value="">Selecciona sede destino...</option>
                   {sedesActivas.map((s) => (
@@ -469,14 +493,15 @@ export function NuevoEnvioPage() {
                     </option>
                   ))}
                 </select>
-                <p className="mt-1 text-[11px] text-slate-500">
-                  La dirección y ciudad de destino se autocompletan desde la sede seleccionada.
+                <p className="mt-1 text-[11px] text-[#71717a]">
+                  La dirección y ciudad de destino se toman automáticamente de la sucursal
+                  seleccionada.
                 </p>
               </div>
             ) : (
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-semibold text-[#27272a]">
                     Dirección de entrega
                   </label>
                   <input
@@ -486,11 +511,11 @@ export function NuevoEnvioPage() {
                     placeholder="Calle 33 # 74-15 Apto 402"
                     value={direccionDestino}
                     onChange={(e) => setDireccionDestino(e.target.value)}
-                    className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                    className="mt-1.5 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 text-sm focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-semibold text-[#27272a]">
                     Ciudad de destino
                   </label>
                   <input
@@ -500,22 +525,24 @@ export function NuevoEnvioPage() {
                     placeholder="Medellín"
                     value={ciudadDestino}
                     onChange={(e) => setCiudadDestino(e.target.value)}
-                    className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                    className="mt-1.5 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 text-sm focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20"
                   />
                 </div>
               </div>
             )}
           </div>
 
-          {/* Dimensiones y observación */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="text-sm font-bold text-slate-900">
+          {/* 3. Dimensiones y observación */}
+          <div className="rounded-lg border border-[#e8e5df] bg-[#fffdf9] p-5 shadow-sm">
+            <h2 className="text-sm font-bold text-[#0d0e15]">
               3. Peso, Dimensiones y Valor Declarado
             </h2>
 
             <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-5">
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Peso (kg)</label>
+                <label className="block font-mono text-[11px] font-semibold uppercase text-[#52525b]">
+                  Peso (kg)
+                </label>
                 <input
                   type="number"
                   step="0.001"
@@ -523,11 +550,13 @@ export function NuevoEnvioPage() {
                   required
                   value={pesoKg}
                   onChange={(e) => setPesoKg(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="mt-1 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 font-mono text-sm focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Largo (cm)</label>
+                <label className="block font-mono text-[11px] font-semibold uppercase text-[#52525b]">
+                  Largo (cm)
+                </label>
                 <input
                   type="number"
                   step="0.1"
@@ -535,11 +564,13 @@ export function NuevoEnvioPage() {
                   required
                   value={largoCm}
                   onChange={(e) => setLargoCm(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="mt-1 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 font-mono text-sm focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Ancho (cm)</label>
+                <label className="block font-mono text-[11px] font-semibold uppercase text-[#52525b]">
+                  Ancho (cm)
+                </label>
                 <input
                   type="number"
                   step="0.1"
@@ -547,11 +578,13 @@ export function NuevoEnvioPage() {
                   required
                   value={anchoCm}
                   onChange={(e) => setAnchoCm(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="mt-1 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 font-mono text-sm focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Alto (cm)</label>
+                <label className="block font-mono text-[11px] font-semibold uppercase text-[#52525b]">
+                  Alto (cm)
+                </label>
                 <input
                   type="number"
                   step="0.1"
@@ -559,11 +592,13 @@ export function NuevoEnvioPage() {
                   required
                   value={altoCm}
                   onChange={(e) => setAltoCm(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="mt-1 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 font-mono text-sm focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20"
                 />
               </div>
               <div className="col-span-2 sm:col-span-1">
-                <label className="block text-xs font-semibold text-slate-700">Valor decl.</label>
+                <label className="block font-mono text-[11px] font-semibold uppercase text-[#52525b]">
+                  Valor decl.
+                </label>
                 <input
                   type="number"
                   step="100"
@@ -571,13 +606,13 @@ export function NuevoEnvioPage() {
                   required
                   value={valorDeclarado}
                   onChange={(e) => setValorDeclarado(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="mt-1 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 font-mono text-sm focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20"
                 />
               </div>
             </div>
 
             <div className="mt-4">
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-semibold text-[#27272a]">
                 Observación inicial de admisión (opcional)
               </label>
               <input
@@ -585,28 +620,28 @@ export function NuevoEnvioPage() {
                 value={observacionEstado}
                 onChange={(e) => setObservacionEstado(e.target.value)}
                 placeholder="Ej. Caja sellada con documentos o material frágil"
-                className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                className="mt-1.5 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 text-sm focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20"
               />
             </div>
           </div>
         </div>
 
-        {/* Columna derecha: Cotización en vivo y emisión */}
+        {/* Columna derecha */}
         <div className="space-y-6">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-              <Calculator className="h-4 w-4 text-blue-600" />
+          <div className="rounded-lg border border-[#e8e5df] bg-[#fffdf9] p-5 shadow-sm">
+            <h2 className="flex items-center gap-2 text-sm font-bold text-[#0d0e15]">
+              <Calculator className="h-4 w-4 text-[#059669]" />
               Cotización en vivo
             </h2>
-            <p className="mt-1 text-xs text-slate-500">
-              Verifica el desglose oficial calculado en base de datos antes de emitir la guía.
+            <p className="mt-1 text-xs text-[#52525b]">
+              Verifica el desglose del flete con la tarifa vigente antes de emitir la guía.
             </p>
 
             <button
               type="button"
               onClick={() => cotizarMutation.mutate()}
               disabled={cotizarMutation.isPending}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-60"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-md border border-[#d6d3cb] bg-[#efece3] px-4 py-2 text-xs font-semibold text-[#065f46] hover:bg-[#e8e5df] disabled:opacity-60"
             >
               {cotizarMutation.isPending ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -621,29 +656,31 @@ export function NuevoEnvioPage() {
             )}
 
             {cotizacion && (
-              <div className="mt-4 space-y-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs">
-                <p className="font-semibold text-emerald-800">{cotizacion.nombre_tarifa}</p>
-                <div className="flex justify-between text-slate-600">
+              <div className="mt-4 space-y-2 rounded-md border border-[#27272a] bg-[#121215] p-4 text-xs text-[#f4f4f5]">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#34d399]">
+                  {cotizacion.nombre_tarifa}
+                </p>
+                <div className="flex justify-between text-[#a1a1aa]">
                   <span>Peso real:</span>
-                  <span className="font-semibold text-slate-900">
+                  <span className="font-mono font-semibold text-[#f4f4f5]">
                     {formatDecimal(cotizacion.peso_real_kg, ' kg')}
                   </span>
                 </div>
-                <div className="flex justify-between text-slate-600">
+                <div className="flex justify-between text-[#a1a1aa]">
                   <span>Peso volumétrico:</span>
-                  <span className="font-semibold text-slate-900">
+                  <span className="font-mono font-semibold text-[#f4f4f5]">
                     {formatDecimal(cotizacion.peso_volumetrico_kg, ' kg')}
                   </span>
                 </div>
-                <div className="flex justify-between text-slate-600">
+                <div className="flex justify-between text-[#a1a1aa]">
                   <span>Peso facturable:</span>
-                  <span className="font-bold text-blue-700">
+                  <span className="font-mono font-bold text-[#34d399]">
                     {formatDecimal(cotizacion.peso_facturable_kg, ' kg')}
                   </span>
                 </div>
-                <div className="flex items-center justify-between border-t border-emerald-200 pt-2">
-                  <span className="font-semibold text-emerald-900">Total estimado:</span>
-                  <span className="text-lg font-bold text-emerald-700">
+                <div className="flex items-center justify-between border-t border-[#27272a] pt-2.5">
+                  <span className="font-semibold text-[#e4e4e7]">Total estimado:</span>
+                  <span className="font-mono text-lg font-bold text-[#4edea3]">
                     {formatCurrency(cotizacion.costo_total)}
                   </span>
                 </div>
@@ -652,8 +689,8 @@ export function NuevoEnvioPage() {
 
             <button
               type="submit"
-              disabled={createEnvioMutation.isPending}
-              className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60"
+              disabled={createEnvioMutation.isPending || sameSenderRecipient}
+              className="mt-5 flex w-full items-center justify-center gap-2 rounded-md bg-[#10b981] px-4 py-3 text-sm font-semibold text-[#0d0e15] shadow-sm transition-colors hover:bg-[#34d399] disabled:opacity-50"
             >
               {createEnvioMutation.isPending ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -668,16 +705,17 @@ export function NuevoEnvioPage() {
 
       {/* Modal rápido para registrar cliente */}
       {quickClientTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-slate-900">
-                Registro rápido de {quickClientTarget === 'REMITENTE' ? 'remitente' : 'destinatario'}
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0d0e15]/75 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-lg border border-[#e8e5df] bg-[#fffdf9] p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#e8e5df] pb-3">
+              <h3 className="text-base font-bold text-[#0d0e15]">
+                Registro rápido de{' '}
+                {quickClientTarget === 'REMITENTE' ? 'remitente' : 'destinatario'}
               </h3>
               <button
                 type="button"
                 onClick={() => setQuickClientTarget(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="rounded p-1 text-[#71717a] hover:bg-[#efece3] hover:text-[#0d0e15]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -696,68 +734,68 @@ export function NuevoEnvioPage() {
             <form onSubmit={handleQuickClientSubmit} className="mt-4 space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">DNI / NIT</label>
+                  <label className="block text-xs font-semibold text-[#27272a]">DNI / NIT</label>
                   <input
                     type="text"
                     required
                     maxLength={20}
                     value={quickForm.dni_nit}
                     onChange={(e) => setQuickForm({ ...quickForm, dni_nit: e.target.value })}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 font-mono text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">Teléfono</label>
+                  <label className="block text-xs font-semibold text-[#27272a]">Teléfono</label>
                   <input
                     type="text"
                     required
                     maxLength={30}
                     value={quickForm.telefono}
                     onChange={(e) => setQuickForm({ ...quickForm, telefono: e.target.value })}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 font-mono text-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">Nombres</label>
+                  <label className="block text-xs font-semibold text-[#27272a]">Nombres</label>
                   <input
                     type="text"
                     required
                     maxLength={100}
                     value={quickForm.nombres}
                     onChange={(e) => setQuickForm({ ...quickForm, nombres: e.target.value })}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">Apellidos</label>
+                  <label className="block text-xs font-semibold text-[#27272a]">Apellidos</label>
                   <input
                     type="text"
                     required
                     maxLength={100}
                     value={quickForm.apellidos}
                     onChange={(e) => setQuickForm({ ...quickForm, apellidos: e.target.value })}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 text-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Correo</label>
+                <label className="block text-xs font-semibold text-[#27272a]">Correo</label>
                 <input
                   type="email"
                   required
                   maxLength={150}
                   value={quickForm.correo}
                   onChange={(e) => setQuickForm({ ...quickForm, correo: e.target.value })}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-semibold text-[#27272a]">
                   Dirección de residencia
                 </label>
                 <input
@@ -768,7 +806,7 @@ export function NuevoEnvioPage() {
                   onChange={(e) =>
                     setQuickForm({ ...quickForm, direccion_residencia: e.target.value })
                   }
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-md border border-[#d6d3cb] bg-[#faf8f2] px-3 py-2 text-sm"
                 />
               </div>
 
@@ -776,14 +814,14 @@ export function NuevoEnvioPage() {
                 <button
                   type="button"
                   onClick={() => setQuickClientTarget(null)}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700"
+                  className="rounded-md border border-[#d6d3cb] px-4 py-2 text-xs font-semibold text-[#52525b]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={createQuickClientMutation.isPending}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#10b981] px-4 py-2 text-xs font-semibold text-[#0d0e15] hover:bg-[#34d399] disabled:opacity-60"
                 >
                   {createQuickClientMutation.isPending && (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />

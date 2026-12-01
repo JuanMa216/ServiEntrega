@@ -157,6 +157,7 @@ CREATE TABLE envio (
         OR
         (modalidad_entrega = 'SUCURSAL' AND id_sede_destino IS NOT NULL)
     ),
+    CONSTRAINT chk_envio_remitente_distinto_destinatario CHECK (dni_remitente <> dni_destinatario),
     CONSTRAINT chk_envio_fechas_coherentes CHECK (fecha_actualizacion >= fecha_admision)
 );
 

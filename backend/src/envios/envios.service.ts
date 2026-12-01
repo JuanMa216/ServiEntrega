@@ -98,6 +98,12 @@ export class EnviosService {
   }
 
   async create(user: AuthenticatedUser, dto: CreateEnvioDto) {
+    if (dto.dni_remitente.trim() === dto.dni_destinatario.trim()) {
+      throw new BadRequestException(
+        'El remitente y el destinatario deben tener un DNI/NIT distinto.',
+      );
+    }
+
     let idEmpleadoAdmision: string;
     let idSedeOrigen: number;
 

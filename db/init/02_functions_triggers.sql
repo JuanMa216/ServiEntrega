@@ -82,6 +82,11 @@ DECLARE
     v_emp        RECORD;
     v_sede_dest  sede%ROWTYPE;
 BEGIN
+    -- Impedir que una persona se envíe un paquete a sí misma
+    IF TRIM(NEW.dni_remitente) = TRIM(NEW.dni_destinatario) THEN
+        RAISE EXCEPTION 'El remitente y el destinatario deben tener un DNI/NIT distinto.';
+    END IF;
+
     -- Validar empleado de admisión y sede origen (RN-04)
     SELECT e.dni_nit, e.id_sede, e.estado_laboral, s.activa AS sede_activa
       INTO v_emp

@@ -230,6 +230,25 @@ describe('ServiEntrega API (e2e)', () => {
       expect(updated.body.telefono).toBe('3179990000');
     });
 
+    it('rechaza auto-envío cuando remitente y destinatario tienen el mismo DNI (400)', async () => {
+      await request(app.getHttpServer())
+        .post('/api/envios')
+        .set('Authorization', `Bearer ${empleadoToken}`)
+        .send({
+          dni_remitente: '2000000001',
+          dni_destinatario: '2000000001',
+          modalidad_entrega: 'DOMICILIO',
+          direccion_destino: 'Calle 70 # 15-10, Bogotá',
+          ciudad_destino: 'Bogotá D.C.',
+          peso_kg: 2,
+          largo_cm: 20,
+          ancho_cm: 20,
+          alto_cm: 10,
+          valor_declarado: 50000,
+        })
+        .expect(400);
+    });
+
     it('admite envío forzando sede del empleado y valida transiciones secuenciales', async () => {
       const res = await request(app.getHttpServer())
         .post('/api/envios')
