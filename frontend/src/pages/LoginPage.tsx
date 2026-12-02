@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Loader2, Lock, Package, ShieldCheck, User } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Lock, Package, User } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { extractErrorMessage } from '../api/client';
@@ -43,22 +43,6 @@ export function LoginPage() {
           'radial-gradient(circle at 50% 45%, rgba(16, 185, 129, 0.08), transparent 55%)',
       }}
     >
-      {/* Barra superior */}
-      <header className="border-b border-[#27272a]/80 bg-[#121215]/90 px-6 py-2.5 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between text-xs">
-          <div className="flex items-center gap-2.5">
-            <span className="h-2 w-2 rounded-full bg-[#10b981] shadow-[0_0_0_2px_rgba(16,185,129,0.2)]" />
-            <span className="font-medium text-[#e4e4e7]">Servicios Operativos: Normal</span>
-            <span className="text-[#3f3f46]">|</span>
-            <span className="font-mono text-[11px] text-[#a1a1aa]">Portal Central</span>
-          </div>
-          <div className="hidden items-center gap-2 font-mono text-[11px] text-[#a1a1aa] sm:flex">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#10b981]" />
-            <span>Acceso Autenticado</span>
-          </div>
-        </div>
-      </header>
-
       {/* Contenido central */}
       <main className="flex flex-1 items-center justify-center px-4 py-12">
         <div className="w-full max-w-[440px]">
@@ -194,28 +178,14 @@ export function LoginPage() {
                 Crear cuenta de cliente
               </Link>
             </div>
-
-            <div className="mt-6 flex items-start gap-2.5 rounded-[6px] border border-[#27272a]/80 bg-[#121215] p-3 text-[11px] leading-relaxed text-[#a1a1aa]">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#10b981]" />
-              <span>
-                <strong className="font-medium text-[#e4e4e7]">
-                  Plataforma oficial certificada.
-                </strong>{' '}
-                Todas las consultas de guías y envíos están protegidas por autenticación y control
-                de acceso a nivel de fila (RLS).
-              </span>
-            </div>
           </div>
         </div>
       </main>
 
       {/* Pie de página */}
       <footer className="border-t border-[#27272a]/80 bg-[#121215]/90 px-6 py-4 text-xs text-[#a1a1aa]">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 sm:flex-row">
+        <div className="mx-auto flex max-w-7xl items-center justify-center sm:justify-start">
           <span>ServiEntrega S.A. © 2026. Sistema de Trazabilidad Logística.</span>
-          <span className="font-mono text-[11px] text-[#71717a]">
-            Seguridad RBAC • PostgreSQL RLS
-          </span>
         </div>
       </footer>
     </div>

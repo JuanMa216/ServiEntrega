@@ -152,7 +152,7 @@ export function BandejaOperacionPage() {
         <div className="rounded-sm border border-[#e8e5df] bg-[#fffdf9] p-3.5 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#52525b]">
-              Admitidos (Cola FIFO)
+              Admitidos
             </span>
             <Clock className="h-4 w-4 text-[#059669]" />
           </div>
