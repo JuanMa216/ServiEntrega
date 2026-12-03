@@ -141,10 +141,6 @@ export function LoginPage() {
               </div>
 
               <div className="flex items-center justify-end pt-1">
-                <span className="inline-flex items-center gap-1.5 rounded border border-[#3f3f46] bg-[#121215] px-2 py-0.5 font-mono text-[10px] text-[#d4d4d8]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#10b981]" />
-                  RLS Activo
-                </span>
               </div>
 
               <button
