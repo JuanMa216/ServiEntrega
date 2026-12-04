@@ -1,0 +1,64 @@
+\section{Mapa general de la interfaz}
+
+Una vez que el usuario inicia sesión, la aplicación presenta una estructura visual uniforme dividida en tres zonas principales, pensada para encontrar rápidamente cada herramienta según el rol asignado.
+
+\subsection{Estructura de la pantalla principal}
+
+\begin{enumerate}
+  \item \textbf{Barra lateral izquierda (navegación y perfil):}
+  \begin{itemize}
+    \item En la parte superior muestra el logotipo de \textbf{ServiEntrega} acompañado de la insignia de rol (\textbf{CLIENTES}, \textbf{OPERACIÓN} o \textbf{ADMIN}).
+    \item Debajo aparece la tarjeta de usuario con iniciales, nombre completo, documento de identidad, correo electrónico y sede asignada (en clientes indica \emph{Portal Cliente Autenticado}).
+    \item En la sección \textbf{OPERACIONES} se enlistan únicamente las vistas autorizadas para el usuario actual.
+    \item En la parte inferior permanece visible el botón \textbf{Cerrar sesión}.
+  \end{itemize}
+
+  \item \textbf{Barra superior contextual:} Muestra la ruta de ubicación actual (\emph{ServiEntrega / Sede o Portal}) a la izquierda y el nombre completo junto al rol del usuario en la esquina superior derecha.
+
+  \item \textbf{Área de contenido central:} Contiene el título de la vista, tarjetas de métricas o resumen, barras de búsqueda, filtros por estado, formularios de registro y tablas de consulta o gestión.
+\end{enumerate}
+
+\subsection{Ciclo de vida y estados de un envío}
+Cada encomienda registrada en \textbf{ServiEntrega} avanza de manera secuencial por cuatro estados operativos visibles mediante etiquetas de color y una barra de progreso en el detalle de la guía:
+
+\begin{table}[H]
+  \centering
+  \caption{Significado de los estados operativos de una guía.}
+  \label{tab:estados}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.0cm}X@{}}
+    \toprule
+    Estado & Significado en el flujo logístico \\
+    \midrule
+    Admitido & La encomienda fue recibida en la sede de origen, se liquidó el flete y se generó el código único de guía. \\
+    En tránsito & El paquete salió de la sede de origen o pasó por un centro logístico intermedio rumbo a su ciudad de destino. \\
+    En reparto & El envío se encuentra con el auxiliar de entrega (modalidad \textbf{A Domicilio}) o listo para entrega en la sucursal de destino (modalidad \textbf{Reclamo en Sucursal}). \\
+    Entregado & El destinatario recibió la encomienda. El ciclo queda cerrado y la guía pasa a modo de solo lectura (inmutable). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Permisos y accesos por tipo de usuario}
+La Tabla~\ref{tab:roles} resume qué vistas y acciones puede utilizar cada perfil dentro de la aplicación.
+
+\begin{table}[H]
+  \centering
+  \caption{Matriz de módulos disponibles según el rol del usuario.}
+  \label{tab:roles}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{4.3cm}cccX@{}}
+    \toprule
+    Vista / Módulo & Cliente & Empleado & Admin & Finalidad principal \\
+    \midrule
+    Mis Envíos & \checkmark & --- & --- & Consultar guías enviadas/por recibir y usar el cotizador. \\
+    Detalle de Guía & \checkmark & \checkmark & \checkmark & Ver progreso del envío, sedes, actores y observaciones. \\
+    Bandeja Operativa & --- & \checkmark & \checkmark & Gestionar cola de envíos, registrar novedades y avanzar estados. \\
+    Nuevo Envío & --- & \checkmark & \checkmark & Admitir paquetes, calcular flete en vivo y emitir guías. \\
+    Clientes & --- & \checkmark & \checkmark & Consultar, registrar y editar clientes remitentes/destinatarios. \\
+    Auditoría Global & --- & --- & \checkmark & Supervisar guías de todas las sedes y total de ingresos por flete. \\
+    Sedes & --- & --- & \checkmark & Crear, editar, activar o desactivar sedes y horarios. \\
+    Empleados & --- & --- & \checkmark & Registrar personal, asignar sedes y habilitar cuentas/roles. \\
+    Tarifas & --- & --- & \checkmark & Consultar historial tarifario, simular cotizaciones y activar nuevas tarifas. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

@@ -1,0 +1,64 @@
+\section{Glosario, dudas frecuentes y soporte}
+\label{sec:soporte}
+
+\subsection{Glosario de términos del sistema}
+A continuación se explican los conceptos principales utilizados en la plataforma en un lenguaje sencillo:
+
+\begin{table}[H]
+  \centering
+  \caption{Glosario de términos operativos y del negocio.}
+  \label{tab:glosario}
+  \renewcommand{\arraystretch}{1.28}
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{4.0cm}X@{}}
+    \toprule
+    Término & Definición \\
+    \midrule
+    Guía de envío & Código único que identifica cada encomienda registrada en el sistema (con formato \texttt{GUIA-AAAA-NNNNNN}) y concentra su trazabilidad. \\
+    Remitente & Persona natural o empresa registrada que envía el paquete desde la sede de origen. \\
+    Destinatario & Persona natural o empresa que recibe el paquete en el destino. No requiere crear usuario web para poder recibir envíos. \\
+    Peso real & Peso físico de la encomienda medido en kilogramos (\texttt{kg}). \\
+    Peso volumétrico & Peso calculado a partir de las dimensiones de la caja: $(\text{Largo} \times \text{Ancho} \times \text{Alto}) / \text{Divisor volumétrico}$. \\
+    Peso facturable & El valor mayor entre el peso real y el peso volumétrico, utilizado para liquidar el costo del envío. \\
+    Valor declarado & Monto en pesos colombianos (COP) que respalda el contenido del envío y sobre el cual se calcula el porcentaje de seguro. \\
+    Flete & Valor total del servicio de transporte calculado a partir de la tarifa base, el peso facturable y el seguro sobre el valor declarado. \\
+    A Domicilio & Modalidad en la que la encomienda se entrega en la dirección física indicada para el destinatario. \\
+    Reclamo en Sucursal & Modalidad en la que el destinatario recoge personalmente la encomienda en una sede habilitada de ServiEntrega. \\
+    Novedad operativa & Anotación o cambio de ubicación registrado por un empleado durante el recorrido sin cerrar el ciclo de entrega. \\
+    Sede operativa & Punto físico (agencia, sucursal o centro logístico) habilitado para admitir, trasladar o entregar paquetes. \\
+    Tarifa vigente & Conjunto único de parámetros de cobro activo en un momento dado para emitir nuevas guías y cotizaciones. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Resolución de dudas frecuentes}
+
+\begin{itemize}
+  \item \textbf{¿El destinatario debe registrarse en la aplicación web para recibir un paquete?} \\
+  \emph{No.} Basta con que el empleado operativo registre sus datos básicos en el directorio de clientes durante la admisión del envío. Si el destinatario desea consultar posteriormente sus guías por internet, puede registrarse de manera opcional en \texttt{/registro} usando el mismo número de documento.
+
+  \item \textbf{¿Un cliente puede enviarse un paquete a sí mismo?} \\
+  \emph{No.} Por regla del sistema, el remitente y el destinatario de una guía deben corresponder a documentos (DNI/NIT) distintos.
+
+  \item \textbf{¿Qué hago si olvidé mi contraseña de acceso?} \\
+  La plataforma no cuenta con recuperación automática de contraseñas. Solicite el restablecimiento a un administrador del sistema o comuníquese con la mesa de ayuda por correo electrónico.
+
+  \item \textbf{¿Se puede modificar una guía que ya aparece como Entregado?} \\
+  \emph{No.} Una vez que una encomienda alcanza el estado \textbf{Entregado}, su ciclo logístico queda cerrado e inmutable para preservar la integridad del historial.
+
+  \item \textbf{¿Por qué no puedo iniciar sesión o ver la aplicación en mi navegador?} \\
+  Verifique que esté conectado a la red local o Wi-Fi correspondiente y, si ejecuta el sistema localmente, confirme que la base de datos en Docker, el servidor backend (\texttt{backend/}) y el frontend (\texttt{frontend/}) estén encendidos.
+\end{itemize}
+
+\subsection{Canales de soporte y mesa de ayuda}
+Ante cualquier inconveniente técnico, error de acceso, duda sobre el funcionamiento de la aplicación o solicitud relacionada con credenciales, comuníquese con la mesa de ayuda del proyecto a través del siguiente correo electrónico:
+
+\begin{nota}[Contacto de mesa de ayuda]
+  \textbf{Correo de soporte:} \href{mailto:\CorreoSoporte}{\texttt{\CorreoSoporte}}
+\end{nota}
+
+Para agilizar la atención de su solicitud, incluya en el mensaje:
+\begin{enumerate}
+  \item Su nombre completo y el correo electrónico o documento con el que intenta acceder.
+  \item El número de guía involucrado (por ejemplo, \texttt{GUIA-2026-000001}), si aplica.
+  \item Una descripción breve de lo ocurrido y, de ser posible, una captura de pantalla del error mostrado.
+\end{enumerate}

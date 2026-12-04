@@ -1,0 +1,177 @@
+\section{Flujos y tareas paso a paso}
+
+En esta sección se describen las operaciones principales de la aplicación organizadas por módulo y perfil de usuario.
+
+\subsection{Acceso y registro de clientes}
+
+\subsubsection{Crear una cuenta nueva de cliente}
+Si es la primera vez que ingresa como cliente y aún no tiene credenciales:
+
+\begin{enumerate}
+  \item Ingrese a \texttt{http://localhost:5173} y haga clic en el enlace \textbf{Crear cuenta de cliente} ubicado en la parte inferior del formulario de inicio de sesión.
+  \item Complete todos los campos solicitados en la pantalla \textbf{Registro de Cliente} (Figura~\ref{fig:registro}):
+  \begin{itemize}
+    \item \textbf{DNI / Cédula / NIT} y \textbf{Teléfono de contacto}.
+    \item \textbf{Nombres} y \textbf{Apellidos}.
+    \item \textbf{Correo electrónico} y \textbf{Dirección de residencia}.
+    \item \textbf{Contraseña (mín. 6 caracteres)} y \textbf{Confirmar contraseña}.
+  \end{itemize}
+  \item Haga clic en \textbf{Registrarme como cliente}. El sistema creará su perfil de acceso e ingresará automáticamente a su portal. Si ya tiene cuenta, puede volver usando \textbf{Volver al inicio de sesión}.
+\end{enumerate}
+
+\figuraManual[0.90]{02_registro.png}{fig:registro}{Formulario de auto-registro para nuevos clientes (\texttt{/registro}).}
+
+\subsubsection{Iniciar y cerrar sesión}
+\begin{enumerate}
+  \item En la pantalla \textbf{Iniciar sesión en la plataforma} (Figura~\ref{fig:login}), escriba su correo electrónico o número de documento en \textbf{Correo electrónico o DNI / NIT}.
+  \item Ingrese su clave en el campo \textbf{Contraseña}. Si desea verificar lo que escribió, presione el botón \textbf{Mostrar} (y \textbf{Ocultar} para volver a cubrirla).
+  \item Haga clic en \textbf{Ingresar al sistema}. La aplicación lo dirigirá automáticamente a la vista correspondiente a su rol (\textbf{Mis Envíos} para clientes, \textbf{Bandeja Operativa} para empleados o \textbf{Auditoría Global} para administradores).
+  \item Para salir de forma segura al terminar su trabajo, haga clic en \textbf{Cerrar sesión} en la esquina inferior izquierda del menú lateral.
+\end{enumerate}
+
+\figuraManual[0.90]{01_login.png}{fig:login}{Pantalla unificada de inicio de sesión (\texttt{/login}).}
+
+\subsection{Tareas del Cliente (\emph{Portal Cliente Autenticado})}
+
+\subsubsection{Consultar envíos propios y por recibir}
+Al ingresar como cliente, el sistema abre la vista \textbf{Mis Envíos} (Figura~\ref{fig:cliente_envios}), donde solo aparecen las guías en las que usted figura como remitente o destinatario:
+
+\begin{enumerate}
+  \item Revise los contadores superiores (\textbf{Envíos Activos}, \textbf{Entregados} y \textbf{Total Guías}) para tener un panorama rápido de sus encomiendas.
+  \item Utilice las pestañas de filtro rápido según lo que necesite revisar: \textbf{Todos}, \textbf{Enviados por mí} o \textbf{Por recibir}.
+  \item Si busca un paquete específico, escriba el código de guía, nombre de la persona o ciudad en el campo \textbf{Buscar guía, persona o ciudad.} o seleccione una opción en la lista \textbf{Estado}.
+  \item Para ver la trazabilidad completa de cualquier registro, presione el botón \textbf{Ver guía} al final de la fila.
+\end{enumerate}
+
+\figuraManual[0.95]{03_cliente_mis_envios.png}{fig:cliente_envios}{Vista principal del cliente: \textbf{Mis Envíos}.}
+
+\subsubsection{Cotizar el valor de un envío}
+Antes de llevar un paquete a una sede, puede estimar su valor desde la misma vista \textbf{Mis Envíos}:
+
+\begin{enumerate}
+  \item Haga clic en el botón superior derecho \textbf{Cotizar envío} para desplegar la \textbf{Calculadora de Cotización de Flete} (Figura~\ref{fig:cliente_cotizador}).
+  \item Ingrese los datos del paquete: \textbf{Peso (kg)}, \textbf{Largo (cm)}, \textbf{Ancho (cm)}, \textbf{Alto (cm)} y \textbf{Valor declarado (COP)}.
+  \item Presione el botón \textbf{Cotizar envío} dentro de la calculadora.
+  \item En el panel de resultados verá el valor estimado total junto con el \textbf{Peso real}, el \textbf{Peso volumétrico} y el \textbf{Peso facturable} aplicado según la tarifa vigente.
+  \item Cuando termine, puede contraer la calculadora haciendo clic en \textbf{Ocultar cotizador}.
+\end{enumerate}
+
+\figuraManual[0.95]{04_cliente_cotizador.png}{fig:cliente_cotizador}{\textbf{Calculadora de Cotización de Flete} desplegada en el portal del cliente.}
+
+\subsubsection{Consultar el detalle y seguimiento de una guía}
+Al hacer clic en \textbf{Ver guía} se abre la ficha individual del envío (Figura~\ref{fig:detalle_guia}):
+
+\begin{enumerate}
+  \item En la parte superior observe el código de guía, la etiqueta de estado actual, la modalidad (\textbf{DOMICILIO} o \textbf{SUCURSAL}) y las fechas de admisión y última actualización.
+  \item Siga la barra de progreso secuencial (\textbf{Admitido} $\rightarrow$ \textbf{En tránsito} $\rightarrow$ \textbf{En reparto} $\rightarrow$ \textbf{Entregado}) para identificar en qué etapa se encuentra el paquete.
+  \item Lea el recuadro \textbf{Última observación operativa} para conocer el comentario más reciente registrado por el personal de la sede.
+  \item Revise las tarjetas inferiores \textbf{Trazabilidad de sedes y destino} y \textbf{Actores involucrados} para confirmar sede de origen, sede actual, dirección o sucursal de destino, remitente y destinatario.
+  \item Presione \textbf{Volver al listado} para regresar a la tabla principal.
+\end{enumerate}
+
+\figuraManual[0.95]{05_cliente_detalle_guia.png}{fig:detalle_guia}{Vista de detalle y barra de seguimiento de una guía.}
+
+\subsection{Tareas del Empleado Operativo (\emph{Operación})}
+
+\subsubsection{Gestionar la Bandeja Operativa y avanzar estados}
+La vista \textbf{Bandeja Operativa} (Figura~\ref{fig:bandeja}) muestra los envíos activos ordenados cronológicamente por fecha de admisión para facilitar su despacho en orden de llegada:
+
+\begin{enumerate}
+  \item Revise los contadores superiores (\textbf{Admitidos}, \textbf{En tránsito}, \textbf{En reparto} y \textbf{Entregados}).
+  \item Use el buscador \textbf{Buscar por guía, cliente, ciudad o sede...} o el selector \textbf{Estado} para localizar rápidamente una encomienda.
+  \item En la columna \textbf{Acciones operativas} dispone de tres acciones por fila:
+  \begin{itemize}
+    \item \textbf{Ver:} Abre el detalle completo de la guía.
+    \item \textbf{Novedad:} Permite actualizar la observación operativa o la sede actual donde se encuentra el paquete sin cambiar todavía su etapa.
+    \item \textbf{Botón de avance de estado} (\textbf{En tránsito $\rightarrow$}, \textbf{En reparto $\rightarrow$} o \textbf{Entregado $\rightarrow$}): Avanza el envío estrictamente al siguiente estado permitido en la secuencia logística.
+  \end{itemize}
+  \item Si necesita recibir un nuevo paquete de inmediato, utilice el acceso directo superior \textbf{Admitir nuevo envío}.
+\end{enumerate}
+
+\figuraManual[0.95]{06_operacion_bandeja.png}{fig:bandeja}{\textbf{Bandeja Operativa} para seguimiento y cambio de estados de encomiendas.}
+
+\subsubsection{Admitir un nuevo envío y emitir una guía}
+Para registrar una encomienda desde cero, ingrese a \textbf{Nuevo Envío} en el menú lateral (Figura~\ref{fig:nuevo_envio}):
+
+\begin{enumerate}
+  \item En el bloque \textbf{1. Remitente y Destinatario}, busque clientes por documento o nombre en \textbf{Filtrar clientes por DNI o nombre...} y seleccione tanto el \textbf{Remitente} como el \textbf{Destinatario}. Si alguno no aparece registrado, haga clic en \textbf{Nuevo cliente} para crearlo sin salir de la pantalla.
+  \item En el bloque \textbf{2. Sede de Origen y Modalidad de Entrega}, verifique la \textbf{Sede de admisión (origen)}, elija la \textbf{Modalidad de entrega} (\textbf{A Domicilio} o \textbf{Reclamo en Sucursal}) y diligencie la \textbf{Dirección de entrega} (o sede destino) junto con la \textbf{Ciudad de destino}.
+  \item En el bloque \textbf{3. Peso, Dimensiones y Valor Declarado}, ingrese \textbf{Peso (kg)}, \textbf{Largo (cm)}, \textbf{Ancho (cm)}, \textbf{Alto (cm)}, \textbf{Valor decl.} y, si aplica, una \textbf{Observación inicial de admisión (opcional)}.
+  \item En el panel derecho \textbf{Cotización en vivo}, presione \textbf{Calcular flete ahora} para revisar el desglose oficial con la tarifa vigente.
+  \item Verifique los datos y haga clic en \textbf{Emitir guía de envío}. El sistema generará el número de guía con estado inicial \textbf{Admitido}.
+\end{enumerate}
+
+\begin{atencion}[Restricciones obligatorias en la admisión]
+  \begin{itemize}
+    \item El \textbf{Remitente} y el \textbf{Destinatario} deben tener documentos (DNI/NIT) distintos; el sistema no permite que un usuario se envíe un paquete a sí mismo.
+    \item El destinatario \textbf{no necesita} tener una cuenta web de usuario para recibir paquetes; basta con que exista como registro en el directorio de clientes.
+  \end{itemize}
+\end{atencion}
+
+\figuraManual[0.95]{07_operacion_nuevo_envio.png}{fig:nuevo_envio}{Formulario de \textbf{Admisión de Nuevo Envío} con cotización en vivo.}
+
+\subsubsection{Consultar, registrar y actualizar clientes}
+En el módulo \textbf{Clientes} (Figura~\ref{fig:clientes}) se administra el catálogo central de remitentes y destinatarios (personas naturales y empresas):
+
+\begin{enumerate}
+  \item Escriba un documento, nombre, apellido o correo en \textbf{Buscar por DNI/NIT, nombres, apellidos o correo...} para filtrar el listado.
+  \item Para agregar una persona o empresa nueva, haga clic en \textbf{Nuevo cliente} en la esquina superior derecha, diligencie sus datos de contacto y guarde el registro.
+  \item Para corregir datos de contacto o dirección de un cliente existente, presione \textbf{Editar} en su fila correspondiente.
+\end{enumerate}
+
+\figuraManual[0.95]{08_operacion_clientes.png}{fig:clientes}{\textbf{Directorio de Clientes} accesible para personal operativo y administradores.}
+
+\subsection{Tareas del Administrador (\emph{Admin})}
+
+\subsubsection{Supervisar la operación nacional en Auditoría Global}
+La vista \textbf{Auditoría Global} (Figura~\ref{fig:auditoria}) ofrece una visión consolidada de todas las sedes y guías del sistema:
+
+\begin{enumerate}
+  \item Consulte en la parte superior las tarjetas de control: \textbf{Total guías}, \textbf{En operación}, \textbf{Entregadas} e \textbf{Ingresos por fletes} (incluyendo el consolidado del valor declarado).
+  \item Filtre los registros mediante el campo \textbf{Buscar guía, sede o empleado responsable...} o la lista desplegable \textbf{Estado}.
+  \item Revise en cada fila la trazabilidad de sedes (\emph{Origen}, \emph{Actual} y \emph{Destino}), los funcionarios responsables de la admisión y la última actualización, los montos y el estado.
+  \item Haga clic en \textbf{Ver} para inspeccionar el detalle completo de cualquier guía.
+\end{enumerate}
+
+\figuraManual[0.95]{09_admin_auditoria.png}{fig:auditoria}{Vista de \textbf{Auditoría Global de Envíos} para el perfil administrador.}
+
+\subsubsection{Administrar sedes y sucursales}
+En el módulo \textbf{Sedes} (Figura~\ref{fig:sedes}) se configuran los puntos logísticos y sucursales de atención:
+
+\begin{enumerate}
+  \item Use la barra de búsqueda superior o el filtro \textbf{Estado} para localizar una sede por código, ciudad, departamento o dirección.
+  \item Para crear una nueva sucursal, presione \textbf{Nueva sede} y complete sus datos básicos y horario.
+  \item Para actualizar una sede existente, presione \textbf{Editar} en su tarjeta (Figura~\ref{fig:sedes_modal}):
+  \begin{itemize}
+    \item Ajuste \textbf{Nombre comercial}, \textbf{Dirección}, \textbf{Ciudad}, \textbf{Departamento} y \textbf{Teléfono}.
+    \item En \textbf{Días de trabajo y horario de atención}, elija o escriba los \textbf{Días laborales} (por ejemplo, \textbf{Lun.-Vie.} o \textbf{Lun.-Sáb.}) y defina \textbf{Hora apertura} y \textbf{Hora cierre}; verifique el formato resultante en la \emph{Vista previa guardada} o marque \textbf{Texto especial} si requiere un mensaje personalizado.
+    \item Marque o desmarque \textbf{Sede activa para operaciones} y presione \textbf{Guardar} (o \textbf{Cancelar} para descartar).
+  \end{itemize}
+  \item También puede habilitar o suspender rápidamente una sucursal desde su tarjeta mediante los botones \textbf{Desactivar} y \textbf{Activar}.
+\end{enumerate}
+
+\figuraManual[0.95]{10_admin_sedes.png}{fig:sedes}{Panel de \textbf{Gestión de Sedes y Sucursales}.}
+
+\figuraManual[0.85]{11_admin_sedes_modal.png}{fig:sedes_modal}{Ventana modal \textbf{Editar sede} con selector guiado de días y horario.}
+
+\subsubsection{Gestionar empleados y permisos de acceso}
+En el módulo \textbf{Empleados} (Figura~\ref{fig:empleados}) el administrador controla el personal de las sedes y sus credenciales:
+
+\begin{enumerate}
+  \item Presione \textbf{Nuevo empleado} para registrar a un integrante del equipo con su documento, cargo, sede base, estado laboral y cuenta de acceso.
+  \item En la tabla puede identificar qué funcionarios tienen estado \textbf{ACTIVO} o \textbf{VACACIONES}, cuál es su rol (\textbf{EMPLEADO}, \textbf{ADMINISTRADOR} o \emph{Sin cuenta}) y la fecha de su último acceso.
+  \item Haga clic en \textbf{Editar} en la fila de un funcionario para reasignar su sede, cambiar su estado laboral, ajustar su rol o actualizar su contraseña de acceso.
+\end{enumerate}
+
+\figuraManual[0.95]{12_admin_empleados.png}{fig:empleados}{Vista de \textbf{Gestión de Empleados} y control de accesos.}
+
+\subsubsection{Configurar parámetros de tarifas y simular fletes}
+En el módulo \textbf{Tarifas} (Figura~\ref{fig:tarifas}) se gobierna la fórmula de liquidación nacional (solo una tarifa permanece vigente al mismo tiempo):
+
+\begin{enumerate}
+  \item En la tarjeta superior \textbf{Tarifa Vigente Actual} consulte los valores activos: \textbf{Tarifa base}, \textbf{Valor / kg facturable}, \textbf{Divisor volumétrico}, \textbf{Seguro s/ valor decl.} y la fórmula aplicada.
+  \item Utilice el \textbf{Simulador de Cotización en Vivo} ingresando \textbf{Peso (kg)}, \textbf{Largo (cm)}, \textbf{Ancho (cm)}, \textbf{Alto (cm)} y \textbf{Valor declarado (COP)} y presionando \textbf{Cotizar envío} para validar cálculos antes de publicar cambios. Puede ocultarlo con \textbf{Ocultar simulador}.
+  \item Para cambiar los precios oficiales sin alterar guías emitidas anteriormente, haga clic en \textbf{Nueva tarifa}, ingrese los nuevos parámetros y confirme. Las tarifas previas se conservan en la tabla \textbf{Historial de parámetros tarifarios}.
+\end{enumerate}
+
+\figuraManual[0.95]{13_admin_tarifas.png}{fig:tarifas}{Vista de \textbf{Parámetros de Tarifas}, simulador e historial.}

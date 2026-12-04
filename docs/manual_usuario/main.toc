@@ -1,0 +1,35 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{\numberline {1}Introducción y alcance}{1}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Propósito de la aplicación}{1}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}¿A quién va dirigida?}{1}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Alcance del sistema}{1}{subsection.1.3}%
+\contentsline {section}{\numberline {2}Requisitos previos, ejecución local y acceso}{3}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Requisitos del equipo y conectividad}{3}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Tecnologías y versiones del entorno}{3}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Puesta en marcha en entorno local}{3}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Ingreso, registro y manejo de contraseñas}{4}{subsection.2.4}%
+\contentsline {section}{\numberline {3}Mapa general de la interfaz}{5}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Estructura de la pantalla principal}{5}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Ciclo de vida y estados de un envío}{5}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Permisos y accesos por tipo de usuario}{5}{subsection.3.3}%
+\contentsline {section}{\numberline {4}Flujos y tareas paso a paso}{7}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Acceso y registro de clientes}{7}{subsection.4.1}%
+\contentsline {subsubsection}{\numberline {4.1.1}Crear una cuenta nueva de cliente}{7}{subsubsection.4.1.1}%
+\contentsline {subsubsection}{\numberline {4.1.2}Iniciar y cerrar sesión}{7}{subsubsection.4.1.2}%
+\contentsline {subsection}{\numberline {4.2}Tareas del Cliente (\emph {Portal Cliente Autenticado})}{8}{subsection.4.2}%
+\contentsline {subsubsection}{\numberline {4.2.1}Consultar envíos propios y por recibir}{8}{subsubsection.4.2.1}%
+\contentsline {subsubsection}{\numberline {4.2.2}Cotizar el valor de un envío}{9}{subsubsection.4.2.2}%
+\contentsline {subsubsection}{\numberline {4.2.3}Consultar el detalle y seguimiento de una guía}{10}{subsubsection.4.2.3}%
+\contentsline {subsection}{\numberline {4.3}Tareas del Empleado Operativo (\emph {Operación})}{11}{subsection.4.3}%
+\contentsline {subsubsection}{\numberline {4.3.1}Gestionar la Bandeja Operativa y avanzar estados}{11}{subsubsection.4.3.1}%
+\contentsline {subsubsection}{\numberline {4.3.2}Admitir un nuevo envío y emitir una guía}{12}{subsubsection.4.3.2}%
+\contentsline {subsubsection}{\numberline {4.3.3}Consultar, registrar y actualizar clientes}{13}{subsubsection.4.3.3}%
+\contentsline {subsection}{\numberline {4.4}Tareas del Administrador (\emph {Admin})}{14}{subsection.4.4}%
+\contentsline {subsubsection}{\numberline {4.4.1}Supervisar la operación nacional en Auditoría Global}{14}{subsubsection.4.4.1}%
+\contentsline {subsubsection}{\numberline {4.4.2}Administrar sedes y sucursales}{15}{subsubsection.4.4.2}%
+\contentsline {subsubsection}{\numberline {4.4.3}Gestionar empleados y permisos de acceso}{16}{subsubsection.4.4.3}%
+\contentsline {subsubsection}{\numberline {4.4.4}Configurar parámetros de tarifas y simular fletes}{17}{subsubsection.4.4.4}%
+\contentsline {section}{\numberline {5}Glosario, dudas frecuentes y soporte}{19}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Glosario de términos del sistema}{19}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Resolución de dudas frecuentes}{19}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Canales de soporte y mesa de ayuda}{20}{subsection.5.3}%

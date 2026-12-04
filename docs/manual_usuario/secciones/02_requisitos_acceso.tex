@@ -1,0 +1,57 @@
+\section{Requisitos previos, ejecución local y acceso}
+
+\subsection{Requisitos del equipo y conectividad}
+Para utilizar la aplicación web desde un computador de escritorio o portátil se requiere:
+
+\begin{itemize}
+  \item \textbf{Conectividad:} Conexión estable a una red Wi-Fi o red local con acceso al servidor donde se encuentra desplegada la aplicación (en entorno local, \texttt{http://localhost:5173}).
+  \item \textbf{Navegador web compatible:} Versión actualizada de Google Chrome, Mozilla Firefox, Microsoft Edge o Safari, con soporte para JavaScript y almacenamiento local habilitado.
+  \item \textbf{Resolución recomendada:} Pantalla con ancho mínimo de $1280 \times 720$ píxeles para visualizar cómodamente las tablas operativas y paneles laterales.
+\end{itemize}
+
+\subsection{Tecnologías y versiones del entorno}
+En caso de ejecutar el proyecto en un computador local para evaluación o demostración académica, la solución utiliza los componentes y versiones indicados en la Tabla~\ref{tab:stack}.
+
+\begin{table}[H]
+  \centering
+  \caption{Componentes y versiones base de la plataforma ServiEntrega.}
+  \label{tab:stack}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.6cm}p{4.8cm}X@{}}
+    \toprule
+    Capa & Tecnología principal & Versión / Detalle \\
+    \midrule
+    Base de datos & PostgreSQL (Docker) & \texttt{postgres:16-alpine} (contenedor \texttt{servientrega\_postgres}) \\
+    Backend (API) & NestJS & \texttt{@nestjs/core \^{}11.0.1}, \texttt{pg \^{}8.13.1}, \texttt{TypeScript \^{}5.7.3} \\
+    Frontend (Web) & React + Vite & \texttt{react \^{}18.3.1}, \texttt{vite \^{}6.0.3}, \texttt{TypeScript \^{}5.6.3} \\
+    Estilos e interfaz & Tailwind CSS & \texttt{tailwindcss \^{}3.4.17}, \texttt{lucide-react \^{}0.468.0} \\
+    Enrutamiento y datos & React Router / Query & \texttt{react-router-dom \^{}6.28.0}, \texttt{@tanstack/react-query \^{}5.62.0} \\
+    Entorno de ejecución & Node.js y npm & Probado con Node.js \texttt{26.13.0} y Docker Compose \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Puesta en marcha en entorno local}
+Si el sistema aún no se encuentra iniciado en el equipo donde realizará las pruebas, siga estos pasos en orden:
+
+\begin{enumerate}
+  \item \textbf{Iniciar la base de datos PostgreSQL:} Abra una terminal en la carpeta raíz del proyecto (\texttt{Proyecto\_Final\_BD}) y ejecute \texttt{docker compose up -d}. Verifique que el contenedor \texttt{servientrega\_postgres} quede en estado activo (\emph{healthy}) exponiendo el puerto configurado (por defecto \texttt{5432}, o \texttt{5433} si así lo definió en su archivo \texttt{.env}).
+  \item \textbf{Iniciar el servidor backend:} Ingrese a la carpeta \texttt{backend/}. Si es la primera vez, ejecute \texttt{npm install} y verifique que el archivo \texttt{backend/.env} apunte correctamente a la cadena \texttt{DATABASE\_URL} con el puerto activo de PostgreSQL, \texttt{PORT=3000} y \texttt{CORS\_ORIGIN=http://localhost:5173}. Luego inicie el servicio con \texttt{npm run start:dev}.
+  \item \textbf{Iniciar la interfaz web frontend:} En otra terminal, ingrese a la carpeta \texttt{frontend/}. Si es la primera vez, ejecute \texttt{npm install}. Inicie la aplicación con \texttt{npm run dev}.
+  \item \textbf{Abrir la aplicación en el navegador:} Una vez que Vite muestre la dirección local disponible, abra su navegador e ingrese a:
+  \begin{center}
+    \texttt{http://localhost:5173}
+  \end{center}
+\end{enumerate}
+
+\subsection{Ingreso, registro y manejo de contraseñas}
+Al abrir \texttt{http://localhost:5173}, el sistema redirige automáticamente a la pantalla de inicio de sesión (\texttt{/login}):
+
+\begin{itemize}
+  \item \textbf{Inicio de sesión:} Todos los perfiles (Cliente, Empleado y Administrador) acceden desde el mismo formulario ingresando su correo electrónico o número de documento (DNI/NIT) y su contraseña.
+  \item \textbf{Registro de nuevos clientes:} Quienes aún no tengan acceso como cliente pueden hacer clic en \textbf{Crear cuenta de cliente} (\texttt{/registro}) y completar sus datos personales. La creación de cuentas para empleados y administradores se realiza exclusivamente desde el panel de administración.
+\end{itemize}
+
+\begin{atencion}[El sistema no cuenta con recuperación de contraseñas]
+  La plataforma no dispone de una función automática de ``Olvidé mi contraseña'' ni envío de enlaces de restablecimiento por correo electrónico. Si un usuario olvida su clave de acceso, deberá solicitar asistencia directamente a un \textbf{Administrador} del sistema o escribir al canal de soporte indicado en la Sección~\ref{sec:soporte}.
+\end{atencion}

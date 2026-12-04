@@ -1,0 +1,237 @@
+\documentclass[11pt,a4paper]{article}
+
+% ==============================================================================
+% Codificación, idioma y tipografía (compatible con pdfLaTeX y Overleaf)
+% ==============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% ==============================================================================
+% Geometría, colores, tablas, gráficos y cajas
+% ==============================================================================
+\usepackage[margin=2.2cm,headheight=15pt]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\graphicspath{{figuras/}}
+
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+% ==============================================================================
+% Paleta institucional ServiEntrega (Esmeralda & Carbón)
+% ==============================================================================
+\definecolor{esmeralda}{HTML}{10B981}
+\definecolor{esmeraldaOsc}{HTML}{065F46}
+\definecolor{esmeraldaFondo}{HTML}{ECFDF5}
+\definecolor{carbon}{HTML}{121214}
+\definecolor{carbonClaro}{HTML}{27272A}
+\definecolor{grisTexto}{HTML}{3F3F46}
+\definecolor{grisSuave}{HTML}{71717A}
+\definecolor{bordeSuave}{HTML}{E4E4E7}
+\definecolor{crema}{HTML}{F8F7F4}
+\definecolor{ambarFondo}{HTML}{FFFBEB}
+\definecolor{ambarBorde}{HTML}{D97706}
+
+% ==============================================================================
+% Datos editables de portada y soporte (modifique aquí si es necesario)
+% ==============================================================================
+\newcommand{\NombreApp}{ServiEntrega}
+\newcommand{\TituloSistema}{Sistema de Gestión Logística y Trazabilidad de Envíos}
+\newcommand{\VersionManual}{v1.0}
+\newcommand{\FechaManual}{Diciembre de 2026}
+\newcommand{\Asignatura}{Bases de Datos I}
+\newcommand{\Universidad}{Universidad Tecnológica de Pereira}
+\newcommand{\Facultad}{Ingeniería de Sistemas y Computación}
+\newcommand{\Docente}{Juan Manuel Velasquez Isaza}
+\newcommand{\CorreoSoporte}{juan.rojas6@utp.edu.co}
+
+% ==============================================================================
+% Estilos de títulos, listas, encabezados y pies de página
+% ==============================================================================
+\titleformat{\section}
+  {\Large\bfseries\color{carbon}}
+  {\textcolor{esmeralda}{\thesection.}}
+  {0.6em}
+  {}
+  [\vspace{2pt}{\color{esmeralda}\titlerule[1.2pt]}]
+
+\titleformat{\subsection}
+  {\large\bfseries\color{esmeraldaOsc}}
+  {\thesubsection}
+  {0.6em}
+  {}
+
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{carbon}}
+  {\thesubsubsection}
+  {0.5em}
+  {}
+
+\setlist[enumerate]{leftmargin=1.8em,itemsep=3pt,topsep=4pt}
+\setlist[itemize]{leftmargin=1.6em,itemsep=2.5pt,topsep=4pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{grisSuave}\textbf{\NombreApp} --- Manual de Usuario}
+\fancyhead[R]{\small\color{grisSuave}\VersionManual}
+\fancyfoot[L]{\small\color{grisSuave}\TituloSistema}
+\fancyfoot[R]{\small\color{carbon}\textbf{Página \thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{bordeSuave}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{bordeSuave}\leaders\hrule height \footrulewidth\hfill}}
+
+% ==============================================================================
+% Cajas informativas y macro para capturas de pantalla
+% ==============================================================================
+\newtcolorbox{nota}[1][Consejo práctico]{
+  enhanced,
+  breakable,
+  colback=esmeraldaFondo,
+  colframe=esmeralda,
+  coltitle=white,
+  fonttitle=\bfseries\small,
+  title=#1,
+  boxrule=0.8pt,
+  arc=3pt,
+  left=8pt,
+  right=8pt,
+  top=6pt,
+  bottom=6pt
+}
+
+\newtcolorbox{atencion}[1][Importante]{
+  enhanced,
+  breakable,
+  colback=ambarFondo,
+  colframe=ambarBorde,
+  coltitle=white,
+  fonttitle=\bfseries\small,
+  title=#1,
+  boxrule=0.8pt,
+  arc=3pt,
+  left=8pt,
+  right=8pt,
+  top=6pt,
+  bottom=6pt
+}
+
+% Uso: \figuraManual[0.95]{archivo.png}{fig:etiqueta}{Descripción de la figura.}
+\newcommand{\figuraManual}[4][0.95]{%
+  \begin{figure}[H]
+    \centering
+    \setlength{\fboxsep}{0pt}%
+    \setlength{\fboxrule}{0.6pt}%
+    \fcolorbox{bordeSuave}{white}{\includegraphics[width=#1\textwidth]{#2}}
+    \caption{#4}
+    \label{#3}
+  \end{figure}
+}
+
+% ==============================================================================
+% Metadatos del PDF
+% ==============================================================================
+\hypersetup{
+  pdftitle={Manual de Usuario - ServiEntrega},
+  pdfauthor={Ana Sofía Cabrales, Brahian Castro Devia, Juan Manuel Rojas},
+  pdfsubject={Bases de Datos I - Sistema de Gestión Logística y Trazabilidad de Envíos}
+}
+
+\begin{document}
+
+% ==============================================================================
+% PORTADA
+% ==============================================================================
+\begin{titlepage}
+  \thispagestyle{empty}
+  \begin{tcolorbox}[
+    colback=carbon,
+    colframe=carbon,
+    arc=4pt,
+    boxrule=0pt,
+    left=16pt,
+    right=16pt,
+    top=18pt,
+    bottom=18pt
+  ]
+    {\color{esmeralda}\small\bfseries DOCUMENTACIÓN FUNCIONAL DEL SISTEMA \hfill \VersionManual}\\[8pt]
+    {\color{white}\Huge\bfseries Manual de Usuario}\\[6pt]
+    {\color{esmeralda}\large\bfseries \NombreApp{} --- \TituloSistema}
+  \end{tcolorbox}
+
+  \vspace{1.2cm}
+
+  {\color{grisTexto}\normalsize
+  Guía práctica de acceso, navegación y operación paso a paso para clientes,
+  personal operativo en sedes y administradores de la plataforma web \NombreApp{}.}
+
+  \vspace{1.2cm}
+
+  \begin{tcolorbox}[
+    colback=crema,
+    colframe=bordeSuave,
+    arc=4pt,
+    boxrule=0.8pt,
+    left=14pt,
+    right=14pt,
+    top=14pt,
+    bottom=14pt
+  ]
+    \renewcommand{\arraystretch}{1.45}
+    \begin{tabularx}{\textwidth}{@{}p{3.8cm}X@{}}
+      \textbf{\color{esmeraldaOsc}Aplicación:} & \NombreApp{} (\TituloSistema) \\
+      \textbf{\color{esmeraldaOsc}Asignatura:} & \Asignatura \\
+      \textbf{\color{esmeraldaOsc}Institución:} & \Universidad \\
+      \textbf{\color{esmeraldaOsc}Facultad / Programa:} & \Facultad \\
+      \textbf{\color{esmeraldaOsc}Docente:} & \Docente \\
+      \textbf{\color{esmeraldaOsc}Integrantes:} & Ana Sofía Cabrales \\
+                                                & Brahian Castro Devia \\
+                                                & Juan Manuel Rojas \\
+      \textbf{\color{esmeraldaOsc}Versión:} & \VersionManual \\
+      \textbf{\color{esmeraldaOsc}Fecha:} & \FechaManual \\
+    \end{tabularx}
+  \end{tcolorbox}
+
+  \vfill
+
+  \begin{center}
+    {\color{esmeralda}\rule{0.35\textwidth}{1.5pt}}\\[8pt]
+    {\small\color{grisSuave}Proyecto Final de \Asignatura{} --- Documento de uso académico y operativo.}
+  \end{center}
+\end{titlepage}
+
+% ==============================================================================
+% TABLA DE CONTENIDO
+% ==============================================================================
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+\pagenumbering{arabic}
+
+% ==============================================================================
+% SECCIONES MODULARES
+% ==============================================================================
+\input{secciones/01_introduccion_alcance}
+\newpage
+\input{secciones/02_requisitos_acceso}
+\newpage
+\input{secciones/03_mapa_interfaz}
+\newpage
+\input{secciones/04_flujos_usuario}
+\newpage
+\input{secciones/05_glosario_soporte}
+
+\end{document}

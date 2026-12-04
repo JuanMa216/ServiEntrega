@@ -1,0 +1,52 @@
+\section{Introducción y alcance}
+
+\subsection{Propósito de la aplicación}
+\textbf{ServiEntrega} es una aplicación web diseñada para administrar de forma centralizada la admisión de encomiendas, el cálculo automático de tarifas de envío y el seguimiento de guías en el territorio nacional.
+
+Su objetivo principal es ofrecer a los usuarios una herramienta clara, ordenada y segura para consultar en qué punto del recorrido se encuentra un paquete, evitar errores en el cálculo del valor del flete y mantener organizada la información de clientes, empleados, sedes y tarifas vigentes en un único lugar.
+
+\subsection{¿A quién va dirigida?}
+La plataforma contempla tres perfiles de usuario, cada uno con vistas y acciones ajustadas a su labor:
+
+\begin{itemize}
+  \item \textbf{Cliente:} Personas naturales o empresas registradas en la plataforma que desean consultar el estado de los paquetes que han enviado o que están por recibir, así como cotizar el costo estimado de un futuro envío.
+  \item \textbf{Empleado operativo (Operación):} Personal de ventanilla, bodega, tránsito o reparto encargado de registrar nuevos clientes, admitir encomiendas, emitir guías, trasladar paquetes entre sedes, registrar novedades y marcar la entrega final.
+  \item \textbf{Administrador:} Responsable de la supervisión general de la red logística. Además de contar con las herramientas operativas, puede auditar todas las guías del país, administrar las sedes o sucursales, gestionar el personal operativo y actualizar los parámetros tarifarios vigentes.
+\end{itemize}
+
+\subsection{Alcance del sistema}
+Para facilitar el uso correcto de la plataforma, en la Tabla~\ref{tab:alcance} se resumen los procesos que cubre la versión actual del sistema y aquellos aspectos que permanecen fuera de su alcance.
+
+\begin{table}[H]
+  \centering
+  \caption{Procesos incluidos y excluidos en ServiEntrega (\VersionManual).}
+  \label{tab:alcance}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{7.6cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Procesos que cubre la aplicación} & \textbf{Procesos fuera de alcance} \\
+    \midrule
+    Registro autónomo de clientes e inicio de sesión autenticado por perfil. &
+    Pasarelas de pago electrónico en línea y facturación electrónica fiscal avanzada. \\[4pt]
+
+    Cotización previa de fletes con peso real, peso volumétrico y valor declarado. &
+    Rastreo satelital GPS en tiempo real de vehículos transportadores. \\[4pt]
+
+    Admisión de encomiendas y generación automática de códigos únicos de guía (\texttt{GUIA-AAAA-NNNNNN}). &
+    Módulos de recursos humanos como nómina, contratación o gestión de turnos. \\[4pt]
+
+    Seguimiento secuencial de estados (\textbf{Admitido}, \textbf{En tránsito}, \textbf{En reparto}, \textbf{Entregado}) y registro de novedades operativas. &
+    Consulta pública de guías sin haber iniciado sesión en la plataforma. \\[4pt]
+
+    Gestión de directorio de clientes (sin exigir cuenta web al destinatario para recibir paquetes). &
+    Recuperación automática o restablecimiento autónomo de contraseñas por correo electrónico. \\[4pt]
+
+    Administración de sedes, personal operativo, tarifas vigentes y auditoría global nacional. &
+    Integración automática con operadores postales externos o aduanas internacionales. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{nota}[Uso práctico de este manual]
+  A lo largo de esta guía los nombres exactos de botones, pestañas, campos de formulario y estados se muestran en \textbf{negrita}, tal como aparecen en la pantalla de la aplicación.
+\end{nota}
