@@ -12,7 +12,7 @@
 % ==============================================================================
 % Geometría, colores, tablas, gráficos y cajas
 % ==============================================================================
-\usepackage[margin=2.2cm,headheight=15pt]{geometry}
+\usepackage[margin=2.2cm,headheight=24pt]{geometry}
 \usepackage[table]{xcolor}
 \usepackage{graphicx}
 \graphicspath{{figuras/}}
@@ -157,22 +157,13 @@
 % ==============================================================================
 \begin{titlepage}
   \thispagestyle{empty}
-  \begin{tcolorbox}[
-    colback=carbon,
-    colframe=carbon,
-    arc=4pt,
-    boxrule=0pt,
-    left=16pt,
-    right=16pt,
-    top=18pt,
-    bottom=18pt
-  ]
-    {\color{esmeralda}\small\bfseries DOCUMENTACIÓN FUNCIONAL DEL SISTEMA \hfill \VersionManual}\\[8pt]
-    {\color{white}\Huge\bfseries Manual de Usuario}\\[6pt]
-    {\color{esmeralda}\large\bfseries \NombreApp{} --- \TituloSistema}
-  \end{tcolorbox}
+  \vspace*{0.6cm}
+  {\color{esmeraldaOsc}\small\bfseries DOCUMENTACIÓN FUNCIONAL DEL SISTEMA \hfill \VersionManual}\\[8pt]
+  {\color{carbon}\Huge\bfseries Manual de Usuario}\\[8pt]
+  {\color{esmeraldaOsc}\large\bfseries \NombreApp{} --- \TituloSistema}\\[12pt]
+  {\color{esmeralda}\rule{\textwidth}{1.5pt}}
 
-  \vspace{1.2cm}
+  \vspace{1.0cm}
 
   {\color{grisTexto}\normalsize
   Guía práctica de acceso, navegación y operación paso a paso para clientes,

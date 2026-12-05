@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1796357152.62826 "main.tex" "main.pdf" "main" 1796357153.57833 0
+["pdflatex"] 1796478941.47975 "main.tex" "main.pdf" "main" 1796478942.41251 0
   "/usr/share/texmf-dist/fonts/enc/dvips/lm/lm-ec.enc" 1775415801 2375 baa924870cfb487815765f9094cf3728 ""
   "/usr/share/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc" 1775415801 2405 5dcf2c1b967ee25cc46c58cd52244aed ""
   "/usr/share/texmf-dist/fonts/enc/dvips/lm/lm-mathsy.enc" 1775415801 2840 216e6e45ad352e2456e1149f28885bee ""
@@ -227,10 +227,10 @@
   "figuras/11_admin_sedes_modal.png" 1796355165.16374 253947 bee6a4f6c314fbe0b86c1ac6344e7c29 ""
   "figuras/12_admin_empleados.png" 1796355166.12275 240851 40ba8fe45c1085ab05f65475991760aa ""
   "figuras/13_admin_tarifas.png" 1796355167.08876 219842 3f988654ca5356b02d26423faf14ea2a ""
-  "main.aux" 1796357153.48438 10574 87dc31daae72efd54a2938760ea28c9a "pdflatex"
-  "main.out" 1796357153.48638 8501 265a26b6227cccf9ca486e8550260b9f "pdflatex"
-  "main.tex" 1796357147.12532 7902 96df5c6e6f539491720322522f2313a1 ""
-  "main.toc" 1796357153.48638 3592 727f4d487f6773bc4323266b6fdfa677 "pdflatex"
+  "main.aux" 1796478942.34569 10574 87dc31daae72efd54a2938760ea28c9a "pdflatex"
+  "main.out" 1796478942.34769 8501 265a26b6227cccf9ca486e8550260b9f "pdflatex"
+  "main.tex" 1796478941.20668 7800 f89b392f5356129e465f9887d138a0e3 ""
+  "main.toc" 1796478942.34878 3592 727f4d487f6773bc4323266b6fdfa677 "pdflatex"
   "secciones/01_introduccion_alcance.tex" 1796355325.57716 3690 7c3d4a220a28c691a438a182d7ba7b32 ""
   "secciones/02_requisitos_acceso.tex" 1796355326.71117 4688 fb235b70bfde538380b4b606ceccf1e8 ""
   "secciones/03_mapa_interfaz.tex" 1796355327.83418 4137 9f6987099ca618d3f0bfe8ccc4ae76b7 ""
